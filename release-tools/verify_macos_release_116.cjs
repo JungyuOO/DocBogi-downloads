@@ -190,12 +190,16 @@ async function verifyFresh(app, page, scenario) {
   await verifyLedgerFilename(app, page, scenario);
 }
 
-runVerification({
-  baseVersion,
-  targetVersion: "1.1.6",
-  seedBaseline: (app, page, scratch, scenario) => seedBaseline(app, page, scratch, scenario, baseVersion),
-  verifyMigrated,
-  verifyFresh,
-  openCalendar,
-  verifyCalendarEditor,
-});
+module.exports = { verifyFresh, openCalendar, verifyCalendarEditor };
+
+if (require.main === module) {
+  runVerification({
+    baseVersion,
+    targetVersion: "1.1.6",
+    seedBaseline: (app, page, scratch, scenario) => seedBaseline(app, page, scratch, scenario, baseVersion),
+    verifyMigrated,
+    verifyFresh,
+    openCalendar,
+    verifyCalendarEditor,
+  });
+}
