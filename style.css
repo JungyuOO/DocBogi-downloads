@@ -11,7 +11,6 @@
   --accent: #3e5645;
   --accent-hover: #2d4335;
   --focus: #2c634b;
-  --mast-height: 64px;
   --container: 1280px;
   --section-space: clamp(56px, 8vw, 112px);
   --ease: cubic-bezier(.2, .7, .25, 1);
@@ -74,49 +73,6 @@ h2 {
   transform: translateY(-150%);
 }
 .skip-link:focus { transform: translateY(0); }
-
-.site-header {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 10;
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
-}
-.header-inner, .brand, .site-nav {
-  display: flex;
-  align-items: center;
-}
-.header-inner { justify-content: space-between; gap: 16px; min-height: calc(var(--mast-height) - 1px); }
-.brand {
-  flex: 0 0 auto;
-  gap: 8px;
-  width: fit-content;
-  text-decoration: none;
-  font: 700 1.58rem/1 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  letter-spacing: -.035em;
-}
-.brand img { border-radius: 7px; }
-.site-nav { gap: clamp(12px, 3vw, 36px); }
-.site-nav a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  color: var(--muted);
-  font-size: .85rem;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.site-nav a:hover { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 4px; }
-.site-nav .nav-download {
-  min-height: 36px;
-  padding-inline: 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: 4px;
-  color: var(--accent-hover);
-}
-.site-nav .nav-download:hover { background: var(--sage); text-decoration: none; }
 
 .hero { border-bottom: 1px solid var(--line); }
 .hero-layout {
@@ -788,9 +744,6 @@ h2 {
 }
 
 @media (max-width: 735px) {
-  :root { --mast-height: 0px; }
-  .site-header { position: static; }
-  .header-inner { min-height: 56px; }
   .container { width: calc(100% - 40px); }
   .hero-layout, .story-surface, .theater-index, .outcome-calendar, .faq-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -820,12 +773,6 @@ h2 {
 
 @media (max-width: 450px) {
   .container { width: calc(100% - 32px); }
-  .header-inner { gap: 8px; }
-  .brand { gap: 6px; font-size: 1.22rem; }
-  .brand img { width: 26px; height: 26px; }
-  .site-nav { gap: clamp(6px, 2vw, 12px); }
-  .site-nav a { font-size: .72rem; }
-  .site-nav .nav-download { gap: 3px; min-height: 32px; padding-inline: 6px; }
   .hero-copy .section-label { margin-bottom: 12px; }
   .sample-body { --sample-height: 270px; }
   .sample-scene {
