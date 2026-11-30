@@ -85,6 +85,17 @@
     .toc a:hover { background: var(--linen); }
     .toc [aria-current] { background: var(--sage); color: var(--accent-hover); font-weight: 750; }
     .content { min-width: 0; }
+    .chapter-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem 1rem; margin-block: .8rem 1.5rem; }
+    .chapter-nav a { padding-block: .35rem; font-size: .9rem; overflow-wrap: anywhere; }
+    .chapter-nav a:last-child { grid-column: 2; text-align: end; }
+    @media screen {
+      @supports selector(.content:has(.chapter:target)) {
+        .content > .chapter { display: none; }
+        .content > .chapter:target,
+        .content:not(:has(> .chapter:target)) > .chapter:first-of-type { display: block; }
+        body:has(.content > .chapter:target:not(:first-of-type)) .intro { display: none; }
+      }
+    }
     .chapter { padding-block: clamp(1.7rem, 4.3vw, 3.1rem); border-bottom: 1px solid var(--line); }
     .chapter:last-child { border-bottom: 0; }
     .chapter h2 { margin-bottom: .57rem; font-size: clamp(1.75rem, 3.3vw, 2.65rem); font-weight: 720; letter-spacing: -.055em; line-height: 1.22; }
@@ -184,7 +195,7 @@
     }
     @media print {
       :root { background: #fff; color: #111; font-size: 10pt; }
-      .masthead, .sidebar, .skip, .footer, #image-viewer, .shot-button > span { display: none !important; }
+      .masthead, .sidebar, .skip, .footer, .chapter-nav, #image-viewer, .shot-button > span { display: none !important; }
       .wrap { width: 100%; }
       .layout { display: block; }
       .intro { padding: 0 0 .6rem; }
@@ -752,6 +763,10 @@
           <div><dt>왼쪽 메뉴가 보이지 않음</dt><dd>창을 넓히거나 <strong>문서함 메뉴 열기</strong>를 누릅니다. <kbd>Tab</kbd>으로 이동하고 <kbd>Enter</kbd> 또는 <kbd>Space</kbd>로 버튼을 엽니다.</dd></div>
         </dl>
       </section>
+      <nav class="chapter-nav" aria-label="이전 장과 다음 장" hidden>
+        <a id="previous-chapter"></a>
+        <a id="next-chapter"></a>
+      </nav>
     </main>
   </div>
   <footer class="footer wrap">
@@ -783,6 +798,10 @@
       const searchList = document.querySelector("#search-list");
       const toc = document.querySelector("#toc");
       const tocLinks = [...toc.querySelectorAll("a")];
+      const skip = document.querySelector(".skip");
+      const chapterNav = document.querySelector(".chapter-nav");
+      const previousChapter = document.querySelector("#previous-chapter");
+      const nextChapter = document.querySelector("#next-chapter");
       const mobile = window.matchMedia("(max-width: 55rem)");
 
       function normalize(value) {
@@ -846,6 +865,7 @@
         search.focus();
       }
 
+      search.addEventListener("focus", updateSearch);
       search.addEventListener("input", updateSearch);
       searchClear.addEventListener("click", clearSearch);
       search.addEventListener("keydown", event => {
@@ -871,38 +891,55 @@
         search.focus();
       });
 
-      function activeTopic() {
-        return topics.find(topic => "#" + topic.id === window.location.hash);
+      function topicFromHash(hash) {
+        return topics.find(topic => "#" + topic.id === hash);
       }
 
-      function updateCurrent({ focus = false } = {}) {
-        const topic = activeTopic();
+      function updateChapterLink(link, topic, label) {
+        link.hidden = !topic;
+        if (topic) {
+          link.href = "#" + topic.id;
+          link.textContent = label + " " + topic.heading.textContent;
+        }
+      }
+
+      function updateCurrent({ focus = false, scroll = false } = {}) {
+        const selected = topicFromHash(window.location.hash);
+        const index = selected ? topics.indexOf(selected) : 0;
+        const currentHash = "#" + topics[index].id;
         for (const link of tocLinks) {
-          if (topic && link.hash === "#" + topic.id) link.setAttribute("aria-current", "location");
+          if (link.hash === currentHash) link.setAttribute("aria-current", "location");
           else link.removeAttribute("aria-current");
         }
-        if (focus) topic?.heading.focus({ preventScroll: true });
+        skip.href = selected ? currentHash : "#guide";
+        updateChapterLink(previousChapter, topics[index - 1], "← 이전 장");
+        updateChapterLink(nextChapter, topics[index + 1], "다음 장 →");
+        chapterNav.hidden = false;
+
+        if (!selected) return;
+        if (mobile.matches) toc.open = false;
+        searchResults.hidden = true;
+        if (scroll) selected.heading.scrollIntoView({ block: "start" });
+        if (focus) selected.heading.focus({ preventScroll: true });
       }
 
       function updateToc() {
         toc.open = !mobile.matches;
       }
 
-      window.addEventListener("hashchange", () => updateCurrent({ focus: true }));
+      window.addEventListener("hashchange", () => updateCurrent({ focus: true, scroll: true }));
       mobile.addEventListener("change", updateToc);
       updateToc();
-      updateCurrent();
       updateSearch();
+      updateCurrent({ scroll: true });
 
-      function handleTopicLink(event) {
-        const link = event.target.closest("a");
+      document.addEventListener("click", event => {
+        const link = event.target.closest("a[href^='#']");
         if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-        if (mobile.matches) toc.open = false;
-        if (link.hash === window.location.hash) updateCurrent({ focus: true });
-      }
-
-      toc.addEventListener("click", handleTopicLink);
-      searchList.addEventListener("click", handleTopicLink);
+        if (link.hash !== window.location.hash || !topicFromHash(link.hash)) return;
+        event.preventDefault();
+        updateCurrent({ focus: true, scroll: true });
+      });
 
       const viewer = document.querySelector("#image-viewer");
       const zoomImage = document.querySelector("#zoom-image");
