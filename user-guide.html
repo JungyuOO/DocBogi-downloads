@@ -151,10 +151,12 @@
         grid-template-columns: var(--reading-start) var(--reading-size);
       }
       .sidebar {
+        position: fixed;
+        inset-inline-start: calc(var(--guide-gutter) - .25rem);
         width: calc(var(--sidebar-width) + .7rem);
-        margin-inline-start: calc(var(--guide-gutter) - .25rem);
-        margin-inline-end: 0;
+        margin: 0;
       }
+      .content { grid-column: 2; }
       .intro, .footer {
         width: var(--reading-size);
         margin-inline-start: var(--reading-start);
