@@ -44,12 +44,82 @@ async function verifyCalendarEditor(page, calendar, editor) {
     "The editor should occupy the right edge of the calendar workspace");
 }
 
+async function verifyProfileCheckboxes(page) {
+  await page.getByRole("button", { name: "내 문서로", exact: true }).click();
+  await page.getByRole("button", { name: "설정", exact: true }).click();
+  const settings = page.getByRole("dialog", { name: "설정", exact: true });
+  const form = settings.locator(".profile-form");
+
+  for (const provider of ["Claude API", "사용자 지정 LLM"]) {
+    const card = settings.getByRole("article").filter({
+      has: page.getByRole("heading", { name: provider, exact: true }),
+    });
+    await card.getByRole("button", { name: "프로필 추가", exact: true }).click();
+    const checkbox = form.getByRole("checkbox", { name: "이 PC에 프로필 저장", exact: true });
+    await checkbox.waitFor({ state: "visible" });
+    await checkbox.locator("..").scrollIntoViewIfNeeded();
+
+    const measurement = await checkbox.evaluate(input => {
+      const label = input.labels?.[0];
+      const profileForm = input.closest("form");
+      const dialog = input.closest("dialog");
+      const header = dialog?.querySelector(".modal-heading");
+      const labelText = Array.from(label?.childNodes ?? []).find(
+        node => node.nodeType === Node.TEXT_NODE && node.textContent.trim(),
+      );
+      if (!labelText || !profileForm || !dialog || !header) return null;
+
+      const text = labelText.textContent;
+      const range = document.createRange();
+      range.setStart(labelText, text.search(/\S/));
+      range.setEnd(labelText, text.trimEnd().length);
+      const textRects = Array.from(range.getClientRects()).filter(rect => rect.width > 0);
+      const checkboxRect = input.getBoundingClientRect();
+      const formRect = profileForm.getBoundingClientRect();
+      const dialogRect = dialog.getBoundingClientRect();
+      const left = Math.max(formRect.left, dialogRect.left + dialog.clientLeft, 0);
+      const right = Math.min(formRect.right, dialogRect.left + dialog.clientLeft + dialog.clientWidth, innerWidth);
+      const top = Math.max(formRect.top, header.getBoundingClientRect().bottom, 0);
+      const bottom = Math.min(formRect.bottom, dialogRect.top + dialog.clientTop + dialog.clientHeight, innerHeight);
+      return {
+        width: checkboxRect.width,
+        height: checkboxRect.height,
+        labelInForm: textRects.length > 0 && textRects.every(rect =>
+          rect.left >= Math.max(left, checkboxRect.right) - 1 && rect.right <= right + 1 &&
+          rect.top >= top - 1 && rect.bottom <= bottom + 1),
+      };
+    });
+    assert(measurement && measurement.width >= 13 && measurement.width <= 17 &&
+      measurement.height >= 13 && measurement.height <= 17,
+    provider + " profile checkbox should remain compact");
+    assert(measurement.labelInForm, provider + " profile checkbox text should be visible inside the form");
+    assert.equal(await checkbox.isChecked(), true);
+    await checkbox.uncheck();
+    assert.equal(await checkbox.isChecked(), false);
+    await checkbox.check();
+    assert.equal(await checkbox.isChecked(), true);
+    console.log("[mac-smoke] passed " + provider + " profile checkbox label and toggle (" +
+      measurement.width + " × " + measurement.height + " px)");
+
+    await form.getByRole("button", { name: "취소", exact: true }).click();
+    await form.waitFor({ state: "hidden" });
+  }
+
+  await settings.getByRole("button", { name: "닫기", exact: true }).click();
+  await settings.waitFor({ state: "hidden" });
+}
+
+async function verifyFresh(app, page, scenario) {
+  await verifyPdf(app, page, scenario);
+  await verifyProfileCheckboxes(page);
+}
+
 runVerification({
   baseVersion,
   targetVersion: "1.1.6",
   seedBaseline: (app, page, scratch, scenario) => seedBaseline(app, page, scratch, scenario, baseVersion),
   verifyMigrated,
-  verifyFresh: verifyPdf,
+  verifyFresh,
   openCalendar,
   verifyCalendarEditor,
 });
