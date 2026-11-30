@@ -1,5 +1,7 @@
 const assert = require("node:assert/strict");
-const { runVerification } = require("./verify_macos_candidate_114.cjs");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const { bridge, importDocuments, runVerification } = require("./verify_macos_candidate_114.cjs");
 const { seedBaseline, verifyMigrated, verifyPdf } = require("./verify_macos_release_115.cjs");
 
 const baseVersion = "1.1.5";
@@ -109,9 +111,83 @@ async function verifyProfileCheckboxes(page) {
   await settings.waitFor({ state: "hidden" });
 }
 
+async function verifyLedgerFilename(app, page, scenario) {
+  const filename = "유지보수계약서_LongMaintenanceContractDocumentForLedgerLayoutLongMaintenanceContractDocumentForLedgerLayout.pdf";
+  const customer = "표시검증 고객사";
+  const file = path.join(scenario, filename);
+  const fixture = await fs.readFile(path.join(scenario, "installed-pdf-smoke.pdf"), "utf8");
+  const ledgerFixture = fixture.replace("DocBogi installed PDF smoke fixture", "DocBogi installed PDF table fixture");
+  assert.notEqual(ledgerFixture, fixture, "The ledger fixture must have a distinct import hash");
+  assert.equal(Buffer.byteLength(ledgerFixture), Buffer.byteLength(fixture), "The PDF offsets must stay valid");
+  await fs.writeFile(file, ledgerFixture, { flag: "wx" });
+  const [document] = await importDocuments(app, page, [file]);
+  assert.equal(document.name, filename);
+  const record = await bridge(page, "ledgerEnsureRow", {
+    ledgerId: "maintenance-contracts", documentId: document.id,
+  });
+  await bridge(page, "ledgerSaveEntry", {
+    rowId: record.id, columnId: "customer", revision: record.revision,
+    change: { mode: "confirmed", value: customer },
+  });
+  const saved = await bridge(page, "ledgerRow", record.id);
+  assert.equal(saved.entries.customer.value, customer);
+
+  await page.reload({ waitUntil: "domcontentloaded" });
+  const ledgerButton = page.getByRole("button", { name: "업무대장", exact: true });
+  if (!await ledgerButton.isVisible()) await page.getByRole("button", { name: "업무 도구", exact: true }).click();
+  await ledgerButton.click();
+  const ledger = page.getByRole("dialog", { name: "업무대장", exact: true });
+  const row = ledger.locator(".ledger-table tbody tr").first();
+  const documentButton = row.getByRole("button", { name: filename, exact: true });
+  await documentButton.waitFor({ state: "visible" });
+
+  const displayed = await row.evaluate(element => {
+    const [documentCell, customerCell] = element.cells;
+    const button = documentCell?.querySelector("button");
+    const customerText = Array.from(customerCell?.childNodes ?? []).find(
+      node => node.nodeType === Node.TEXT_NODE && node.textContent.trim(),
+    );
+    if (!button || !customerText) return null;
+
+    function textRects(node) {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return Array.from(range.getClientRects()).filter(rect => rect.width > 0);
+    }
+
+    function fitsWithin(rects, cell) {
+      const bounds = cell.getBoundingClientRect();
+      return rects.length > 0 && rects.every(rect =>
+        rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1 &&
+        rect.top >= bounds.top - 1 && rect.bottom <= bounds.bottom + 1);
+    }
+
+    const filenameRects = textRects(button);
+    const customerRects = textRects(customerText);
+    return {
+      filename: button.textContent.trim(),
+      customer: customerText.textContent.trim(),
+      filenameWraps: filenameRects.length > 1,
+      filenameInCell: fitsWithin(filenameRects, documentCell),
+      customerInCell: fitsWithin(customerRects, customerCell),
+      separated: filenameRects.length > 0 && customerRects.length > 0 &&
+        Math.max(...filenameRects.map(rect => rect.right)) < Math.min(...customerRects.map(rect => rect.left)),
+    };
+  });
+  assert(displayed, "The ledger row did not display both the document and customer");
+  assert.equal(displayed.filename, filename);
+  assert.equal(displayed.customer, customer);
+  assert(displayed.filenameWraps && displayed.filenameInCell, "The long filename must wrap inside its document cell");
+  assert(displayed.customerInCell && displayed.separated, "The filename must not overlap the populated customer cell");
+  console.log("[mac-smoke] passed ledger filename and customer separation");
+  await ledger.getByRole("button", { name: "닫기", exact: true }).click();
+  await ledger.waitFor({ state: "hidden" });
+}
+
 async function verifyFresh(app, page, scenario) {
   await verifyPdf(app, page, scenario);
   await verifyProfileCheckboxes(page);
+  await verifyLedgerFilename(app, page, scenario);
 }
 
 runVerification({
