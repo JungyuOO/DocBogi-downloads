@@ -20,9 +20,10 @@
         <img src="media/icon.png?v=3" alt="" width="34" height="34">
         <span>독보기</span>
       </a>
-      <nav class="site-nav" aria-label="주 메뉴">
+      <nav class="site-nav" aria-label="주 메뉴" style="flex-wrap: wrap; justify-content: flex-end; row-gap: 0">
         <a href="#details">업무 흐름</a>
         <a href="#demo">사용 영상</a>
+        <a href="user-guide.html">사용 가이드</a>
         <a class="nav-download" href="#install">다운로드 <span aria-hidden="true">↓</span></a>
       </nav>
     </div>
@@ -46,7 +47,7 @@
                 <span><strong>macOS</strong><small>Universal · DMG</small></span><span class="download-arrow" aria-hidden="true">↓</span>
               </a>
             </div>
-            <p id="download-status">v1.1.6 <span aria-hidden="true">·</span> <a href="https://github.com/JungyuOO/DocBogi-downloads/blob/main/user-guide.md">사용 가이드</a> <span aria-hidden="true">·</span> <a href="https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.1.6">SHA-256 확인</a></p>
+            <p id="download-status">v1.1.6 <span aria-hidden="true">·</span> <a href="user-guide.html">사용 가이드</a> <span aria-hidden="true">·</span> <a href="https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.1.6">SHA-256 확인</a></p>
           </section>
         </div>
 
@@ -258,7 +259,7 @@
           <p class="folder-label"><span class="file-tab" aria-hidden="true"></span> 업무 캘린더</p>
           <h3 id="contract-workflows-title">계약 종료일을 놓치지 않게</h3>
           <p>계약서에 나온 날짜를 일정에 기록하고 시작일이나 종료일을 기준으로 알림을 받으세요.</p>
-          <a class="text-link" href="https://github.com/JungyuOO/DocBogi-downloads/blob/main/user-guide.md#업무-캘린더로-일정-관리하기">캘린더 사용법 <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="user-guide.html#calendar">캘린더 사용법 <span aria-hidden="true">↗</span></a>
         </div>
         <figure class="outcome-capture">
           <img src="media/calendar-116.webp" alt="여러 날에 걸친 일정과 연결 문서를 확인하는 독보기 업무 캘린더" width="1600" height="868" loading="lazy">
@@ -271,7 +272,7 @@
             <p class="folder-label"><span class="file-tab" aria-hidden="true"></span> 업무대장</p>
             <h3>대장에서 확정하고 엑셀로</h3>
             <p>계약 종료일과 금액을 원문과 대조해 확정하세요. 이미 쓰는 엑셀 양식의 기록 위치를 확인한 뒤 확정값으로 새 사본을 만듭니다.</p>
-            <a class="text-link" href="https://github.com/JungyuOO/DocBogi-downloads/blob/main/user-guide.md#문서를-업무대장에-기록하기">업무대장 사용법 <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="user-guide.html#ledger">업무대장 사용법 <span aria-hidden="true">↗</span></a>
           </div>
           <figure class="outcome-capture">
             <img src="media/ledger-detail.webp" alt="유지보수 계약대장의 고객사, 계약 금액, 계약 종료일이 표시된 표" width="810" height="494" loading="lazy">
@@ -283,7 +284,7 @@
             <p class="folder-label"><span class="file-tab" aria-hidden="true"></span> 프로젝트 모음</p>
             <h3 id="workflows-title">팀에 넘길 문서와 근거를 한 번에</h3>
             <p>프로젝트 모음에 관련 문서를 모으고, 확정한 대장 값과 승인한 원문 인용, 메모를 첨부와 함께 ZIP으로 저장하세요.</p>
-            <a class="text-link" href="https://github.com/JungyuOO/DocBogi-downloads/blob/main/user-guide.md#프로젝트-인수인계-사본-내보내기">인수인계 사용법 <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="user-guide.html#handover">인수인계 사용법 <span aria-hidden="true">↗</span></a>
           </div>
           <figure class="outcome-capture">
             <img src="media/handover-detail.webp" alt="프로젝트 인수인계에 계약서 첨부와 원문 발췌를 선택하는 화면" width="810" height="564" loading="lazy">
@@ -291,7 +292,7 @@
           </figure>
         </article>
       </div>
-      <p class="uses-note"><a class="text-link" href="https://github.com/JungyuOO/DocBogi-downloads/blob/main/user-guide.md#왼쪽-메뉴와-작업-상태">저장된 보기, 일괄 정리와 자동화도 사용 가이드에서 살펴보세요 <span aria-hidden="true">↗</span></a></p>
+      <p class="uses-note">사용 가이드에서 <a class="text-link" href="user-guide.html#saved-views">저장된 보기와 일괄 정리</a>, <a class="text-link" href="user-guide.html#automation">업무 자동화</a>도 살펴보세요.</p>
     </section>
 
     <section class="install" id="install" aria-labelledby="install-title">
@@ -318,7 +319,7 @@
           </article>
         </div>
         <div class="install-links">
-          <a class="text-link" href="https://github.com/JungyuOO/DocBogi-downloads/blob/main/user-guide.md#설치하고-보관함-만들기">SmartScreen 및 Gatekeeper 안내 <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="user-guide.html#install">SmartScreen 및 Gatekeeper 안내 <span aria-hidden="true">↗</span></a>
           <a class="text-link" href="https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.1.6">공식 배포 파일의 SHA-256 <span aria-hidden="true">↗</span></a>
         </div>
       </div>
@@ -333,7 +334,7 @@
           <details>
             <summary>설치할 때 운영체제 보안 안내가 나오나요?</summary>
             <div class="faq-answer">
-              <p>Windows에서는 SmartScreen 안내가 표시될 수 있습니다. macOS 앱은 임시 서명으로 배포되며 Apple 공증을 받지 않았습니다. 공식 릴리스의 SHA-256과 파일을 대조하고 사용 가이드의 설치 단계를 확인하세요. <a href="https://github.com/JungyuOO/DocBogi-downloads/blob/main/user-guide.md#설치하고-보관함-만들기">설치 안내</a></p>
+              <p>Windows에서는 SmartScreen 안내가 표시될 수 있습니다. macOS 앱은 임시 서명으로 배포되며 Apple 공증을 받지 않았습니다. 공식 릴리스의 SHA-256과 파일을 대조하고 사용 가이드의 설치 단계를 확인하세요. <a href="user-guide.html#install">설치 안내</a></p>
             </div>
           </details>
           <details>
@@ -351,7 +352,7 @@
           <details>
             <summary>한글과 엑셀 문서도 열 수 있나요?</summary>
             <div class="faq-answer">
-              <p>HWP 5·HWPX, XLSX·XLS를 비롯해 PDF, DOCX, PPTX를 가져올 수 있습니다. 파일에 따라 작업실에서 본문이나 텍스트 셀을 수정할 수 있고, PDF에는 하이라이트와 메모를 추가할 수 있습니다. 형식별 범위는 사용 가이드에서 확인하세요. <a href="https://github.com/JungyuOO/DocBogi-downloads/blob/main/user-guide.md#지원-파일과-범위">지원 파일 보기</a></p>
+              <p>HWP 5·HWPX, XLSX·XLS를 비롯해 PDF, DOCX, PPTX를 가져올 수 있습니다. 파일에 따라 작업실에서 본문이나 텍스트 셀을 수정할 수 있고, PDF에는 하이라이트와 메모를 추가할 수 있습니다. 형식별 범위는 사용 가이드에서 확인하세요. <a href="user-guide.html#formats">지원 파일 보기</a></p>
             </div>
           </details>
         </div>
@@ -373,7 +374,7 @@
           <a href="#faq">자주 묻는 질문</a>
         </nav>
         <nav aria-label="배포와 지원">
-          <a href="https://github.com/JungyuOO/DocBogi-downloads/blob/main/user-guide.md">사용 가이드 <span aria-hidden="true">↗</span></a>
+          <a href="user-guide.html">사용 가이드 <span aria-hidden="true">↗</span></a>
           <a href="https://github.com/JungyuOO/DocBogi-downloads/releases">GitHub 릴리스 <span aria-hidden="true">↗</span></a>
         </nav>
       </div>

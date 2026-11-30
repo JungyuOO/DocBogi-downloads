@@ -4,7 +4,7 @@
 
 PDF, Word, PowerPoint, Excel, 한글 문서를 내 PC의 보관함에 모아 파일명과 본문으로 찾으세요. 제출 마감이나 계약 종료일을 업무 캘린더에 저장하면 일정에서 원문 근거를 바로 열 수 있습니다. AI를 연결해 요약과 오탈자 후보를 확인하고 문서 작업실에서 수정한 사본을 저장할 수도 있습니다.
 
-[다운로드](https://jungyuoo.github.io/DocBogi-downloads/#downloads) · [사용 가이드](user-guide.md) · [지원 형식](#지원-형식)
+[다운로드](https://jungyuoo.github.io/DocBogi-downloads/#downloads) · [사용 가이드](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html) · [지원 형식](#지원-형식)
 
 [![DocBogi v1.1.6 사용 시연](media/docbogi-actions-116.webp)](media/docbogi-actions-116.mp4)
 
@@ -21,7 +21,7 @@ DocBogi v1.1.6에서 회의록을 검색해 AI 요약과 오탈자 후보를 확
 
 **v1.1.6.** 왼쪽 **업무 캘린더**를 열면 가운데에서 일정을 보고 오른쪽 편집 창에서 일정을 추가하거나 수정할 수 있습니다. 문서 목록의 Astryx 진행 막대에는 본문 추출과 AI 분석의 대기·진행 상태가 표시됩니다. Windows 설치 마법사에는 DocBogi 로고와 설치·확인·완료 메시지가 표시됩니다.
 
-배포 파일의 SHA-256은 릴리스에 있습니다. 첫 실행 때 Windows SmartScreen이나 macOS Gatekeeper가 표시되면 사용 가이드의 설치 항목을 확인하세요. [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.1.6) · [설치 안내](user-guide.md#설치하고-보관함-만들기)
+배포 파일의 SHA-256은 릴리스에 있습니다. 첫 실행 때 Windows SmartScreen이나 macOS Gatekeeper가 표시되면 사용 가이드의 설치 항목을 확인하세요. [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.1.6) · [설치 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#install)
 
 ## 메뉴 찾기
 
@@ -80,7 +80,7 @@ DocBogi v1.1.6에서 회의록을 검색해 AI 요약과 오탈자 후보를 확
 | 기한 알림 | **업무 캘린더 → 기한 알림 관리**에서 대장의 확정 날짜를 연결하고 계약 종료나 통보 기한에 맞춰 알림을 설정합니다. 영업일 조건이 있는 경우 실제 통보일을 먼저 확정합니다. |
 | 인수인계 | 프로젝트에서 **인수인계 만들기**를 열고 문서와 첨부를 선택합니다. 확인한 근거와 메모를 HTML로 정리해 선택한 첨부와 함께 ZIP으로 저장합니다. |
 
-설치본의 제공 상태는 [공식 릴리스](https://github.com/JungyuOO/DocBogi-downloads/releases/latest)에서 확인할 수 있습니다. [업무대장 사용 가이드](user-guide.md#문서를-업무대장에-기록하기)
+설치본의 제공 상태는 [공식 릴리스](https://github.com/JungyuOO/DocBogi-downloads/releases/latest)에서 확인할 수 있습니다. [업무대장 사용 가이드](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#ledger)
 
 ## 반복해서 쓰는 업무 기능
 
@@ -113,7 +113,7 @@ DocBogi v1.1.6에서 회의록을 검색해 AI 요약과 오탈자 후보를 확
 
 보관함과 분석 결과는 사용자 PC에 저장됩니다. 파일 가져오기, 폴더 정리, 파일명·추출 본문 검색, 작업실에서의 직접 수정은 AI 연결 없이 사용할 수 있습니다.
 
-AI 분석을 실행하면 작업에 따라 파일에서 추출한 텍스트, 지원되는 문서 페이지나 내장 이미지, 폴더 기준이 선택한 제공자에게 전송됩니다. 여러 문서에 질문할 때는 **AI 전송 범위 확인**에서 제공자와 전송할 본문을 먼저 확인합니다. 자동 분석은 설정을 켠 뒤에 가져오는 새 파일에 적용됩니다. [AI 연결과 전송 범위](user-guide.md#ai-연결)
+AI 분석을 실행하면 작업에 따라 파일에서 추출한 텍스트, 지원되는 문서 페이지나 내장 이미지, 폴더 기준이 선택한 제공자에게 전송됩니다. 여러 문서에 질문할 때는 **AI 전송 범위 확인**에서 제공자와 전송할 본문을 먼저 확인합니다. 자동 분석은 설정을 켠 뒤에 가져오는 새 파일에 적용됩니다. [AI 연결과 전송 범위](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#ai-connection)
 
 ## 지원 형식
 
@@ -125,4 +125,4 @@ AI 분석을 실행하면 작업에 따라 파일에서 추출한 텍스트, 지
 | XLSX · XLS | 시트 · 행 또는 셀 | 편집 가능한 텍스트 셀 변경 |
 | HWPX · HWP 5 | 본문 구역과 표 안의 문단 | 편집 가능한 본문 및 표 안의 텍스트 변경 |
 
-파일 상태와 구성에 따라 표시와 편집 범위가 달라집니다. 작업실의 **표시·편집 범위 확인**에서 문서별 지원 상태를 볼 수 있습니다. 스캔 PDF와 이미지 위주 문서는 이미지 입력을 지원하는 AI로 검수할 수 있고, 보관함 본문 검색은 추출해 저장한 텍스트를 사용합니다. [검수 범위](user-guide.md#지원-파일과-범위)
+파일 상태와 구성에 따라 표시와 편집 범위가 달라집니다. 작업실의 **표시·편집 범위 확인**에서 문서별 지원 상태를 볼 수 있습니다. 스캔 PDF와 이미지 위주 문서는 이미지 입력을 지원하는 AI로 검수할 수 있고, 보관함 본문 검색은 추출해 저장한 텍스트를 사용합니다. [검수 범위](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#formats)
