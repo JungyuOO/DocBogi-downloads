@@ -16,12 +16,12 @@ DocBogi v1.1.6에서 회의록을 검색해 AI 요약과 오탈자 후보를 확
 
 | 운영체제 | 설치 파일 | 설치 방법 |
 | --- | --- | --- |
-| Windows x64 | [EXE 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.1.6/DocBogi-Setup-1.1.6-x64.exe) | EXE를 열고 설치 마법사를 진행합니다. |
-| macOS · Apple Silicon 및 Intel | [공용 DMG 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.1.6/DocBogi-1.1.6-mac-universal.dmg) | DMG를 열어 앱을 **응용 프로그램**으로 옮겨 실행합니다. |
+| Windows x64 | [EXE 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.1.7/DocBogi-Setup-1.1.7-x64.exe) | EXE를 열고 설치 마법사를 진행합니다. |
+| macOS · Apple Silicon 및 Intel | [공용 DMG 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.1.7/DocBogi-1.1.7-mac-universal.dmg) | DMG를 열어 앱을 **응용 프로그램**으로 옮겨 실행합니다. |
 
-**v1.1.6.** 왼쪽 **업무 캘린더**를 열면 가운데에서 일정을 보고 오른쪽 편집 창에서 일정을 추가하거나 수정할 수 있습니다. 문서 목록의 Astryx 진행 막대에는 본문 추출과 AI 분석의 대기·진행 상태가 표시됩니다. Windows 설치 마법사에는 DocBogi 로고와 설치·확인·완료 메시지가 표시됩니다.
+**v1.1.7.** 업무 캘린더에서 시작·종료 시각을 지정하고, 처리 현황에서 요약·검수의 세부 단계를 봅니다. 작업실에서 PDF 검수 후보를 누르면 원본 페이지와 확인된 영역이 열립니다. 휴지통에서 문서별·일괄 영구 삭제도 할 수 있습니다.
 
-배포 파일의 SHA-256은 릴리스에 있습니다. 첫 실행 때 Windows SmartScreen이나 macOS Gatekeeper가 표시되면 사용 가이드의 설치 항목을 확인하세요. [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.1.6) · [설치 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#install)
+배포 파일의 SHA-256은 릴리스에 있습니다. 첫 실행 때 Windows SmartScreen이나 macOS Gatekeeper가 표시되면 사용 가이드의 설치 항목을 확인하세요. [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.1.7) · [설치 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#install)
 
 ## 메뉴 찾기
 
@@ -55,11 +55,11 @@ DocBogi v1.1.6에서 회의록을 검색해 AI 요약과 오탈자 후보를 확
 
 ## 업무 캘린더에 문서 기한 등록하기
 
-1. 보관함에서 제안요청서를 선택하고 문서 상세의 **캘린더에 추가**를 누릅니다.
+1. 보관함에서 제안요청서를 선택합니다. 현재 원문의 요약·검수가 완료됐으면 문서 상세의 **캘린더에 추가**를 누릅니다.
 2. **문서 날짜 후보**에서 제출 마감의 날짜, 시각과 인용문을 확인해 선택한 뒤 **저장**을 누릅니다.
 3. 왼쪽 **업무 캘린더**를 누르면 가운데에 월간 보기와 목록이 열립니다. 방금 등록한 일정을 선택하면 오른쪽 편집 창이 열립니다. **원문 위치 열기**를 누르면 문서 작업실에 근거가 표시되고 **업무 캘린더로**를 누르면 보던 달로 돌아갑니다.
 
-문서 없이도 일정을 만들 수 있습니다. 시작일과 종료일이 다른 일정은 월간 보기에서 주별로 이어집니다. 관련 문서를 여러 개 연결하고, 시작일 또는 종료일을 기준으로 알림을 설정할 수 있습니다. 원문의 날짜가 바뀌면 기존 기간과 새 후보를 비교한 뒤 적용하세요. [월간 캘린더](media/calendar-116.webp) · [작업실의 원문 근거](media/evidence-113.webp)
+문서 없이도 일정을 만들 수 있습니다. 시작일과 종료일이 다른 일정은 월간 보기에서 주별로 이어집니다. **종일**을 끄면 시작 시각과 종료 시각을 입력할 수 있습니다. 관련 문서를 여러 개 연결하고, 시작일 또는 종료일을 기준으로 알림을 설정할 수 있습니다. 원문의 날짜가 바뀌면 기존 기간과 새 후보를 비교한 뒤 적용하세요. [월간 캘린더](media/calendar-116.webp) · [작업실의 원문 근거](media/evidence-113.webp)
 
 ## 문서가 처리되는 방식
 
