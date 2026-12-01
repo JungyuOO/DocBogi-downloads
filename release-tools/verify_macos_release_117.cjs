@@ -55,7 +55,9 @@ async function verifyTimedCalendar(page) {
   console.log("[mac-smoke] passed timed calendar creation, update and reread");
 
   await edit.getByRole("checkbox", { name: "종일", exact: true }).check();
-  assert.equal(await edit.getByLabel("종료 시각", { exact: true }).count(), 0);
+  const hiddenEndTime = edit.getByLabel("종료 시각", { exact: true });
+  await hiddenEndTime.waitFor({ state: "hidden" });
+  if (await hiddenEndTime.count()) assert.equal(await hiddenEndTime.isDisabled(), true);
   await edit.getByRole("button", { name: "저장", exact: true }).click();
   await edit.waitFor({ state: "hidden" });
   await event.click();

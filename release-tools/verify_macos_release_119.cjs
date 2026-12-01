@@ -51,6 +51,103 @@ async function verifyWorkbench(page) {
   console.log("[mac-smoke] passed keyboard PDF annotation selection, apply and undo");
 }
 
+async function verifyInstalledDisclosureMotion(page, editor) {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const sample = async (mode) => editor.evaluate(async (dialog, mode) => {
+    const option = dialog.querySelector("#calendar-time-options");
+    const toggle = dialog.querySelector('input[aria-controls="calendar-time-options"]');
+    const memo = dialog.querySelector("textarea");
+    const clocks = option && Array.from(option.querySelectorAll('input[type="time"]'));
+    if (!option || !toggle || !memo || clocks.length !== 2)
+      throw new Error("Calendar time disclosure, its checkbox and time fields must be present");
+    const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+    const read = () => ({
+      height: option.getBoundingClientRect().height,
+      memoTop: memo.getBoundingClientRect().top,
+      open: option.hasAttribute("data-open"),
+      allDay: toggle.checked,
+      inert: option.inert,
+      disabled: clocks.every(input => input.matches(":disabled")),
+    });
+
+    await frame();
+    const initial = read();
+    toggle.click();
+    if (mode === "rapid") {
+      await frame();
+      toggle.click();
+      await frame();
+      toggle.click();
+    }
+    const frames = [];
+    const deadline = performance.now() + (mode === "reduced" ? 85 : 350);
+    do {
+      await frame();
+      frames.push(read());
+    } while (performance.now() < deadline);
+    return { initial, frames, final: frames.at(-1) };
+  }, mode);
+  const approx = (a, b) => Math.abs(a - b) <= 1;
+  const assertCollapsed = (frame) => {
+    assert(approx(frame.height, 0), "The closed time field row must take up no space");
+    assert(frame.allDay && !frame.open && frame.inert && frame.disabled, "All-day fields must be closed, inert and disabled");
+  };
+  const assertExpanded = (frame) => {
+    assert(frame.height > 25 && !frame.allDay && frame.open && !frame.inert && !frame.disabled,
+      "Timed fields must finish open and enabled");
+  };
+  const heights = (result) => [result.initial, ...result.frames].map(frame => Number(frame.height.toFixed(1)));
+  const assertIntermediate = (result, direction) => {
+    const lower = Math.min(result.initial.height, result.final.height) + 1;
+    const upper = Math.max(result.initial.height, result.final.height) - 1;
+    const intermediate = new Set(result.frames.map(frame => Number(frame.height.toFixed(1)))
+      .filter(height => height > lower && height < upper));
+    assert(intermediate.size >= 2, "Expected multiple rendered intermediate heights while " + direction + ": " + heights(result).join(", "));
+  };
+
+  const opening = await sample("normal");
+  assertCollapsed(opening.initial);
+  assertExpanded(opening.final);
+  assertIntermediate(opening, "opening");
+  assert(approx(opening.final.memoTop - opening.initial.memoTop, opening.final.height), "The following memo must move with the time fields");
+  const closing = await sample("normal");
+  assertExpanded(closing.initial);
+  assertCollapsed(closing.final);
+  assertIntermediate(closing, "closing");
+  assert(approx(closing.final.memoTop, opening.initial.memoTop), "Closing must restore the memo position exactly");
+
+  const rapidOpening = await sample("rapid");
+  assertExpanded(rapidOpening.final);
+  const rapidClosing = await sample("rapid");
+  assertCollapsed(rapidClosing.final);
+  assert(approx(rapidClosing.final.memoTop, opening.initial.memoTop));
+
+  let reducedOpening, reducedClosing;
+  try {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    reducedOpening = await sample("reduced");
+    assertCollapsed(reducedOpening.initial);
+    assertExpanded(reducedOpening.final);
+    assert(reducedOpening.frames.every(frame => approx(frame.height, reducedOpening.final.height)),
+      "Reduced motion must expand fully on the first rendered frame");
+    reducedClosing = await sample("reduced");
+    assertExpanded(reducedClosing.initial);
+    assertCollapsed(reducedClosing.final);
+    assert(reducedClosing.frames.every(frame => approx(frame.height, 0)),
+      "Reduced motion must collapse fully on the first rendered frame");
+  } finally {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+  }
+
+  console.log("[mac-smoke] passed installed disclosure motion " + JSON.stringify({
+    opening: heights(opening), closing: heights(closing),
+    rapidTerminal: [rapidOpening.final.height, rapidClosing.final.height],
+    reducedOpening: heights(reducedOpening), reducedClosing: heights(reducedClosing),
+    closedFields: { inert: closing.final.inert, disabled: closing.final.disabled },
+    restoredMemoOffset: Number((closing.final.memoTop - opening.initial.memoTop).toFixed(1)),
+  }));
+}
+
 async function verifyCalendarActions(page) {
   const title = "설치 후 일정 동작 검증";
   const date = "2029-06-11";
@@ -65,6 +162,7 @@ async function verifyCalendarActions(page) {
   await create.getByLabel("제목", { exact: true }).fill(title);
   await create.getByLabel("시작일", { exact: true }).fill(date);
   assert.deepEqual(await footer(create).allTextContents(), ["저장"]);
+  await verifyInstalledDisclosureMotion(page, create);
   await create.getByRole("button", { name: "닫기", exact: true }).click();
   await create.waitFor({ state: "hidden" });
   assert(!(await bridge(page, "calendarView", period)).events.some(item => item.title === title));
