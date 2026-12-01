@@ -50,12 +50,16 @@ async function verifyFresh(app, page, scenario) {
   await verifyExplorerActions(page);
 }
 
-runVerification({
-  baseVersion,
-  targetVersion: "1.1.8",
-  seedBaseline: (app, page, scratch, scenario) => seedBaseline(app, page, scratch, scenario, baseVersion),
-  verifyMigrated,
-  verifyFresh,
-  openCalendar,
-  verifyCalendarEditor,
-});
+module.exports = { verifyFresh };
+
+if (require.main === module) {
+  runVerification({
+    baseVersion,
+    targetVersion: "1.1.8",
+    seedBaseline: (app, page, scratch, scenario) => seedBaseline(app, page, scratch, scenario, baseVersion),
+    verifyMigrated,
+    verifyFresh,
+    openCalendar,
+    verifyCalendarEditor,
+  });
+}
