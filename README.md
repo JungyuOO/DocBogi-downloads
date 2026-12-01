@@ -16,12 +16,12 @@ DocBogi v1.1.6에서 회의록을 검색해 AI 요약과 오탈자 후보를 확
 
 | 운영체제 | 설치 파일 | 설치 방법 |
 | --- | --- | --- |
-| Windows x64 | [EXE 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.1.8/DocBogi-Setup-1.1.8-x64.exe) | EXE를 열고 설치 마법사를 진행합니다. |
-| macOS · Apple Silicon 및 Intel | [공용 DMG 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.1.8/DocBogi-1.1.8-mac-universal.dmg) | DMG를 열어 앱을 **응용 프로그램**으로 옮겨 실행합니다. |
+| Windows x64 | [EXE 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.1.9/DocBogi-Setup-1.1.9-x64.exe) | EXE를 열고 설치 마법사를 진행합니다. |
+| macOS · Apple Silicon 및 Intel | [공용 DMG 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.1.9/DocBogi-1.1.9-mac-universal.dmg) | DMG를 열어 앱을 **응용 프로그램**으로 옮겨 실행합니다. |
 
-**v1.1.8.** 검수 결과를 맞춤법·띄어쓰기·문장부호·표기·배치로 좁혀 볼 수 있습니다. 작업실에서 PDF 표 배치 후보를 선택하면 원본 페이지에 확인할 영역을 표시합니다. 문서 상세에는 **원본 열기**, **작업실에서 열기**, 일정 추가와 관리 동작을 한곳에 모았습니다.
+**v1.1.9.** **최근 작업**에서 이전 원문의 작업 기록을 엽니다. 검수 후보에서 교정·배치 검토 요청을 작성하고 PDF에서는 해당 영역에 메모를 남길 수 있습니다. PDF 표시는 페이지 위에서 키보드로 선택할 수 있으며, 일정 편집창에서 **삭제**를 누르면 기존 일정이 바로 삭제됩니다.
 
-배포 파일의 SHA-256은 릴리스에 있습니다. 첫 실행 때 Windows SmartScreen이나 macOS Gatekeeper가 표시되면 사용 가이드의 설치 항목을 확인하세요. [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.1.8) · [설치 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#install)
+배포 파일의 SHA-256은 릴리스에 있습니다. 첫 실행 때 Windows SmartScreen이나 macOS Gatekeeper가 표시되면 사용 가이드의 설치 항목을 확인하세요. [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.1.9) · [설치 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#install)
 
 ## 메뉴 찾기
 
