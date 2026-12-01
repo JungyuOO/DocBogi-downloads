@@ -16,12 +16,12 @@ DocBogi v1.1.6에서 회의록을 검색해 AI 요약과 오탈자 후보를 확
 
 | 운영체제 | 설치 파일 | 설치 방법 |
 | --- | --- | --- |
-| Windows x64 | [EXE 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.1.7/DocBogi-Setup-1.1.7-x64.exe) | EXE를 열고 설치 마법사를 진행합니다. |
-| macOS · Apple Silicon 및 Intel | [공용 DMG 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.1.7/DocBogi-1.1.7-mac-universal.dmg) | DMG를 열어 앱을 **응용 프로그램**으로 옮겨 실행합니다. |
+| Windows x64 | [EXE 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.1.8/DocBogi-Setup-1.1.8-x64.exe) | EXE를 열고 설치 마법사를 진행합니다. |
+| macOS · Apple Silicon 및 Intel | [공용 DMG 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.1.8/DocBogi-1.1.8-mac-universal.dmg) | DMG를 열어 앱을 **응용 프로그램**으로 옮겨 실행합니다. |
 
-**v1.1.7.** 업무 캘린더에서 시작·종료 시각을 지정하고, 처리 현황에서 요약·검수의 세부 단계를 봅니다. 작업실에서 PDF 검수 후보를 누르면 원본 페이지와 확인된 영역이 열립니다. 휴지통에서 문서별·일괄 영구 삭제도 할 수 있습니다.
+**v1.1.8.** 검수 결과를 맞춤법·띄어쓰기·문장부호·표기·배치로 좁혀 볼 수 있습니다. 작업실에서 PDF 표 배치 후보를 선택하면 원본 페이지에 확인할 영역을 표시합니다. 문서 상세에는 **원본 열기**, **작업실에서 열기**, 일정 추가와 관리 동작을 한곳에 모았습니다.
 
-배포 파일의 SHA-256은 릴리스에 있습니다. 첫 실행 때 Windows SmartScreen이나 macOS Gatekeeper가 표시되면 사용 가이드의 설치 항목을 확인하세요. [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.1.7) · [설치 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#install)
+배포 파일의 SHA-256은 릴리스에 있습니다. 첫 실행 때 Windows SmartScreen이나 macOS Gatekeeper가 표시되면 사용 가이드의 설치 항목을 확인하세요. [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.1.8) · [설치 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#install)
 
 ## 메뉴 찾기
 
@@ -64,8 +64,8 @@ DocBogi v1.1.6에서 회의록을 검색해 AI 요약과 오탈자 후보를 확
 ## 문서가 처리되는 방식
 
 1. **가져오기**에서 선택한 파일을 보관함으로 복사합니다. 원래 위치의 파일은 그대로 남고, 파일명이 달라도 내용이 같은 문서는 중복으로 표시합니다.
-2. **본문 추출**이 끝나면 파일명과 추출된 본문을 검색할 수 있습니다. 요약이 저장된 문서는 요약 내용도 검색됩니다. 아직 진행 중이거나 실패한 작업은 하단 상태 표시줄의 **처리 현황**에서 확인합니다.
-3. **AI 분석**은 문서의 추출 텍스트와 지원되는 시각 자료를 사용해 요약, 오탈자 후보, 분류 근거를 만들어 분석 결과를 보관함에 저장합니다. **검수** 탭에서는 후보의 위치, 원문, 제안 문구와 검수 상태를 확인합니다.
+2. **본문 추출**이 끝나면 파일명과 추출된 본문을 검색할 수 있습니다. 요약이 저장된 문서는 요약 내용도 검색됩니다. 목록의 **처리 · 업무** 열에서 **원문 대조중** 같은 현재 단계를 봅니다. 진행 중이거나 실패한 작업은 하단 상태 표시줄의 **처리 현황**에서 확인합니다.
+3. **AI 분석**은 문서의 추출 텍스트와 지원되는 시각 자료를 사용해 요약, 오탈자 후보, 분류 근거를 만들어 분석 결과를 보관함에 저장합니다. **검수** 탭에서 제안 유형과 위치로 후보를 좁힙니다. PDF 배치 후보는 페이지마다 한 건으로 세며, 카드 안에 배치 영역의 수를 표시합니다.
 4. **폴더 배치**는 자동 정리 설정과 분류 근거가 충족될 때 적용됩니다. **자동 정리함 → 자동 분류 규칙**에서 기준을 관리하고 기존 문서에 적용하기 전에는 대상과 예상 결과를 미리 봅니다.
 
 ## 계약서로 업무대장 만들기
