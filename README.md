@@ -16,16 +16,16 @@ DocBogi v1.1.6에서 회의록을 검색해 AI 요약과 오탈자 후보를 확
 
 | 운영체제 | 설치 파일 | 설치 방법 |
 | --- | --- | --- |
-| Windows x64 | [EXE 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.1.9/DocBogi-Setup-1.1.9-x64.exe) | EXE를 열고 설치 마법사를 진행합니다. |
-| macOS · Apple Silicon 및 Intel | [공용 DMG 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.1.9/DocBogi-1.1.9-mac-universal.dmg) | DMG를 열어 앱을 **응용 프로그램**으로 옮겨 실행합니다. |
+| Windows x64 | [EXE 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.2.0/DocBogi-Setup-1.2.0-x64.exe) | EXE를 열고 설치 마법사를 진행합니다. |
+| macOS · Apple Silicon 및 Intel | [공용 DMG 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.2.0/DocBogi-1.2.0-mac-universal.dmg) | DMG를 열어 앱을 **응용 프로그램**으로 옮겨 실행합니다. |
 
-**v1.1.9.** **최근 작업**에서 이전 원문의 작업 기록을 엽니다. 검수 후보에서 교정·배치 검토 요청을 작성하고 PDF에서는 해당 영역에 메모를 남길 수 있습니다. PDF 표시는 페이지 위에서 키보드로 선택할 수 있으며, 일정 편집창에서 **삭제**를 누르면 기존 일정이 바로 삭제됩니다.
+**v1.2.0.** 문서함의 검색 조건 저장 기능을 제거했습니다. 검색어와 문서 형식·업무 상태·태그 필터는 문서 목록에서 바로 적용하고, 자주 여는 문서나 폴더는 **즐겨찾기**에서 열 수 있습니다.
 
-배포 파일의 SHA-256은 릴리스에 있습니다. 첫 실행 때 Windows SmartScreen이나 macOS Gatekeeper가 표시되면 사용 가이드의 설치 항목을 확인하세요. [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.1.9) · [설치 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#install)
+배포 파일의 SHA-256은 릴리스에 있습니다. 첫 실행 때 Windows SmartScreen이나 macOS Gatekeeper가 표시되면 사용 가이드의 설치 항목을 확인하세요. [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.2.0) · [설치 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#install)
 
 ## 메뉴 찾기
 
-**전체 문서 · 최근 문서 · 즐겨찾기 · 자동 정리함 · 검토할 문서 · 업무 캘린더 · 문서 작업실** 바로 아래에 **내 폴더**가 있습니다. 프로젝트 모음과 저장된 보기는 폴더 아래에서 열 수 있습니다.
+**전체 문서 · 최근 문서 · 즐겨찾기 · 자동 정리함 · 검토할 문서 · 업무 캘린더 · 문서 작업실** 바로 아래에 **내 폴더**가 있습니다. 프로젝트 모음은 폴더 아래에서 열 수 있습니다.
 
 | 할 일 | 열 위치 |
 | --- | --- |
@@ -87,12 +87,12 @@ DocBogi v1.1.6에서 회의록을 검색해 AI 요약과 오탈자 후보를 확
 | 하고 싶은 일 | DocBogi에서 하는 방법 |
 | --- | --- |
 | 여러 폴더에 흩어진 자료를 한 번에 열기 | **프로젝트 모음**을 만들고 문서를 선택해 **프로젝트에 연결**합니다. 예를 들어 **분기 운영** 모음에 회의록과 일정표를 함께 연결할 수 있습니다. 문서 한 건은 여러 모음에 연결할 수 있습니다. |
-| 자주 쓰는 검색과 필터 다시 열기 | 문서 형식, 업무 상태, 태그 등 필요한 조건을 설정하고 **보기 저장**을 누릅니다. 다음에 열면 새로 조건을 충족한 문서도 나타납니다. |
+| 조건에 맞는 문서 찾기 | 검색어를 입력하고 문서 형식, 최근 변경 기간, 태그, 업무 상태로 목록을 좁힙니다. [검색 필터와 일괄 정리](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#saved-views) |
 | 검토 문서 여러 건에 같은 태그 붙이기 | 문서 목록에서 대상을 선택하고 **선택 전체 일괄 정리**를 엽니다. 태그, 프로젝트 연결, 업무 상태의 변경 내용을 미리 확인한 뒤 적용합니다. |
 | 자료 여러 개의 일정과 담당 업무 비교하기 | 문서 2~20건을 선택하고 **선택 문서에 질문**을 누릅니다. 질문과 전송할 본문 구간을 확인한 뒤 보내고, 답변의 인용 위치에서 근거 원문을 확인합니다. |
 | 수정안을 비교하고 새 파일로 받기 | **문서 작업실**에서 텍스트를 직접 수정하거나 연결된 Codex로 수정안을 요청합니다. 문서에 근거한 답변의 인용을 열고, 적용할 변경을 검토해 사본을 저장합니다. |
 
-프로젝트 연결과 저장된 보기는 보관 위치를 유지합니다. 특정 파일이나 폴더를 자주 연다면 **즐겨찾기**에서 바로 접근할 수 있습니다. 작업실에서 저장한 사본을 다시 관리하려면 저장할 때 **보관함에 추가**를 선택하세요.
+프로젝트에 연결해도 문서의 보관 위치는 그대로 유지됩니다. 특정 파일이나 폴더를 자주 연다면 **즐겨찾기**에서 바로 접근할 수 있습니다. 작업실에서 저장한 사본을 다시 관리하려면 저장할 때 **보관함에 추가**를 선택하세요.
 
 ### 단축키
 
