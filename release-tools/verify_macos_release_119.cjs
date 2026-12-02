@@ -6,7 +6,7 @@ const { verifyFresh: verifyRelease118 } = require("./verify_macos_release_118.cj
 
 const baseVersion = "1.1.8";
 
-async function verifyWorkbench(page) {
+async function verifyWorkbench(page, verifyPdfAnnotations, scenario) {
   const details = page.getByRole("complementary", { name: "문서 설명", exact: true });
   await details.getByRole("button", { name: "작업실에서 열기", exact: true }).click();
   const workbench = page.getByRole("region", { name: "문서 작업실", exact: true });
@@ -32,6 +32,10 @@ async function verifyWorkbench(page) {
   assert.equal(await workbench.getByRole("button", { name: "Codex에 요청", exact: true }).isEnabled(), false);
   console.log("[mac-smoke] passed single recent work entry and an offline workbench question form");
 
+  await verifyPdfAnnotations(page, pdf, toolbar, scenario);
+}
+
+async function verifyLegacyPdfAnnotations(page, pdf) {
   await pdf.getByText("PDF 하이라이트·메모", { exact: true }).click();
   await pdf.getByRole("button", { name: "키보드로 페이지에서 선택", exact: true }).click();
   const canvas = pdf.getByRole("group", { name: "PDF 1페이지 표시 영역 선택", exact: true });
@@ -189,9 +193,9 @@ async function verifyCalendarActions(page) {
   console.log("[mac-smoke] passed calendar close without saving, save and single-click delete");
 }
 
-async function verifyFresh(app, page, scenario) {
+async function verifyFresh(app, page, scenario, verifyPdfAnnotations = verifyLegacyPdfAnnotations) {
   await verifyRelease118(app, page, scenario);
-  await verifyWorkbench(page);
+  await verifyWorkbench(page, verifyPdfAnnotations, scenario);
   await verifyCalendarActions(page);
 }
 
