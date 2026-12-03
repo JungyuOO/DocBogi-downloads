@@ -6,11 +6,11 @@ PDF, Word, PowerPoint, Excel, 한글 문서를 내 PC의 보관함에 모아 파
 
 [다운로드](https://jungyuoo.github.io/DocBogi-downloads/#downloads) · [사용 가이드](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html) · [지원 형식](#지원-형식)
 
-[![DocBogi v1.1.6 사용 시연](media/docbogi-actions-116.webp)](media/docbogi-actions-116.mp4)
+[![DocBogi 사용 시연](media/docbogi-actions-120.webp)](media/docbogi-actions-120.mp4)
 
-DocBogi v1.1.6에서 회의록을 검색해 AI 요약과 오탈자 후보를 확인하고 수정한 DOCX 사본을 저장합니다. PDF 검수 후보의 원문 영역을 확대하고, 태그 일괄 정리, Excel 기록 위치 미리보기, 업무 자동화 실행 기록을 살펴봅니다. 업무 캘린더에서는 일정 추가 창을 열고 기존 일정에서 원문 근거로 이동합니다.
+전체 문서에서 DOCX 회의록을 찾아 AI 요약과 오탈자 후보를 확인하고, PDF 작업실에서 하이라이트를 추가한 사본을 저장합니다. 두 장면은 v1.2.0에서 촬영했습니다. DOCX 수정 사본 저장, 태그 일괄 정리, Excel 기록 위치 미리보기, 업무 자동화 실행 기록, 업무 캘린더의 일정 추가와 원문 근거는 v1.1.6 화면입니다.
 
-[DocBogi v1.1.6 사용 시연](media/docbogi-actions-116.mp4) (2분 11초) · [자동 분류·AI 답변의 원문 인용·인수인계](media/docbogi-actions-more-116.mp4) (1분 3초)
+[DocBogi 사용 시연](media/docbogi-actions-120.mp4) (2분 28초) · [자동 분류·AI 답변의 원문 인용·인수인계](media/docbogi-actions-more-116.mp4) (1분 3초)
 
 ## 설치
 
