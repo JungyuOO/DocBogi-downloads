@@ -136,7 +136,8 @@ async function seedBaseline(app, page, scratch, scenario) {
   await fs.copyFile(path.join(fixtures, "mixed.pdf"), source);
   const [document] = await importDocuments(app, page, [source], nested.id);
   await bridge(page, "setFavorite", "document", document.id, true);
-  assert((await bridge(page, "searchDocuments", "NATIVE CONTROL")).includes(document.id));
+  await waitForBridgeState("Baseline native text indexed for " + document.name, 45000, async () =>
+    (await bridge(page, "searchDocuments", "NATIVE CONTROL")).includes(document.id));
   assert(!(await bridge(page, "searchDocuments", "소방")).includes(document.id));
   return { ...fixture, parent, nested, document };
 }
