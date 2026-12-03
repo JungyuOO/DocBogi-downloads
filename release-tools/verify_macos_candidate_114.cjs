@@ -251,7 +251,8 @@ async function installBundle(source, applications, version, upgrading = false) {
   });
 }
 
-async function withApplication(electron, bundle, { name, version, userData, isolateData = false, mockKeychain = false, baseline = false }, label, exercise) {
+async function withApplication(electron, bundle, { name, version, userData, isolateData = false, mockKeychain = false, baseline = false,
+  configureApplication, exerciseTimeout = 62000 }, label, exercise) {
   const env = cleanEnvironment();
   if (isolateData) env.DOCVIA_DATA_DIR = userData;
   const launchOptions = {
@@ -275,6 +276,7 @@ async function withApplication(electron, bundle, { name, version, userData, isol
     assert.equal(runtime.packaged, true);
     assert.equal(await fs.realpath(runtime.data), userData);
     assert.equal(await fs.realpath(runtime.resources), path.join(bundle, "Contents", "Resources", "app"));
+    if (configureApplication) await bounded("configure owned application " + label, 8000, () => configureApplication(app, { version, baseline }));
 
     const page = await bounded("first window " + label, 22000, () => app.firstWindow({ timeout: 20000 }));
     instance.page = page;
@@ -290,7 +292,7 @@ async function withApplication(electron, bundle, { name, version, userData, isol
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.waitForFunction(() => !!window.docvia, undefined, { polling: 100, timeout: 18000 });
     });
-    return await bounded("exercise " + label, 62000, () => exercise(app, page));
+    return await bounded("exercise " + label, exerciseTimeout, () => exercise(app, page));
   } catch (error) {
     exerciseError = error;
     const baselineBridgeTimeout = baseline && !mockKeychain &&
@@ -333,11 +335,11 @@ async function prepareOfflineVault(page, scenario) {
   await bridge(page, "setAutoPlace", false);
 }
 
-async function importDocuments(app, page, inputs) {
+async function importDocuments(app, page, inputs, folderId = null) {
   await bounded("set synthetic file picker", 12000, () => app.evaluate(({ dialog }, filenames) => {
     dialog.showOpenDialog = async () => ({ canceled: false, filePaths: filenames });
   }, inputs));
-  const results = await bridge(page, "importDialog", null);
+  const results = await bridge(page, "importDialog", folderId);
   assert.equal(results.length, inputs.length);
   assert(results.every(item => item.document && !item.error), "Synthetic documents could not be imported");
   await bounded("wait for synthetic imports", 22000, () => page.waitForFunction(async () => {
@@ -481,13 +483,13 @@ async function withOwnedUserData(userData, run) {
   }
 }
 
-async function verifyFreshInstall(electron, mounted, scratch, { targetVersion, verifyFresh }) {
+async function verifyFreshInstall(electron, mounted, scratch, { targetVersion, verifyFresh, configureApplication, exerciseTimeout }) {
   const scenario = path.join(scratch, "fresh-install"), applications = path.join(scenario, "Applications");
   await fs.mkdir(applications, { recursive: true });
   const installed = await installBundle(mounted, applications, targetVersion + " fresh");
   const userData = path.join(scenario, "data");
   await withOwnedUserData(userData, () => withApplication(electron, installed, {
-    name: "DocBogi", version: targetVersion, userData, isolateData: true,
+    name: "DocBogi", version: targetVersion, userData, isolateData: true, configureApplication, exerciseTimeout,
   }, targetVersion + " fresh real keychain", async (app, page) => {
     assert.equal(await page.title(), "DocBogi");
     const brand = page.locator(".brand").first();
@@ -513,7 +515,8 @@ async function verifyUpgrade(electron, mountedBase, mountedCurrent, scratch, use
   const scenario = path.join(scratch, mockKeychain ? "upgrade-mock" : "upgrade-real");
   const applications = path.join(scenario, "Applications");
   await fs.mkdir(applications, { recursive: true });
-  const options = { name: "DocBogi", userData, isolateData: mockKeychain, mockKeychain };
+  const options = { name: "DocBogi", userData, isolateData: mockKeychain, mockKeychain,
+    configureApplication: config.configureApplication, exerciseTimeout: config.exerciseTimeout };
   await withOwnedUserData(userData, async () => {
     const installed = await installBundle(mountedBase, applications, baseVersion + " " + mode);
     const fixture = await withApplication(electron, installed, { ...options, version: baseVersion, baseline: true },
@@ -521,12 +524,12 @@ async function verifyUpgrade(electron, mountedBase, mountedCurrent, scratch, use
     const upgraded = await installBundle(mountedCurrent, applications, targetVersion + " " + mode, true);
     assert.equal(upgraded, installed);
     const current = { ...options, version: targetVersion };
-    const saved = await withApplication(electron, installed, current, targetVersion + " upgrade " + mode, async (_app, page) => {
-      await verifyMigrated(page, fixture);
+    const saved = await withApplication(electron, installed, current, targetVersion + " upgrade " + mode, async (app, page) => {
+      await verifyMigrated(page, fixture, app, false);
       return verifyCalendar(page, fixture, config);
     });
-    await withApplication(electron, installed, current, targetVersion + " restart " + mode, async (_app, page) => {
-      await verifyMigrated(page, fixture);
+    await withApplication(electron, installed, current, targetVersion + " restart " + mode, async (app, page) => {
+      await verifyMigrated(page, fixture, app, true);
       const view = await bridge(page, "calendarView", october);
       const event = view.events.find(item => item.id === saved.id);
       assert.deepEqual(event, saved, "The ranged event and linked documents must persist after restarting");
@@ -582,7 +585,7 @@ function runVerification(config) {
       signalOwnedChild(child, "SIGKILL");
       process.exit(1);
     }, 2500);
-  }, 420000);
+  }, config.watchdogMs ?? 420000);
   log("start hosted macOS acceptance");
   main(config).then(() => log("done hosted macOS acceptance"), error => {
     console.error(error);
