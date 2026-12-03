@@ -133,7 +133,7 @@ async function verifyReleaseNotice(app, page, restarted = false) {
 }
 
 async function verifyManualRelease(app, page, restarted = false) {
-  const setCase = mode => app.evaluate(value => { global.__mac131Offline.releaseCase = value; }, mode);
+  const setCase = mode => app.evaluate((_, value) => { global.__mac131Offline.releaseCase = value; }, mode);
   await page.locator(".topbar-actions").getByRole("button", { name: "설정", exact: true }).click();
   const settings = page.getByRole("dialog", { name: "설정", exact: true });
   const section = settings.getByRole("region", { name: "프로그램 업데이트" });
