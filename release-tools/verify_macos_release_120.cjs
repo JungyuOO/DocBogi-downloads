@@ -229,14 +229,18 @@ async function verifyRepackPdfAnnotations(page, pdf, toolbar, scenario) {
   console.log("[mac-smoke] passed PDF selection, draft annotations, mouse and keyboard note text, original preservation and undo");
 }
 
-runVerification({
-  baseVersion,
-  targetVersion: "1.2.0",
-  seedBaseline,
-  verifyMigrated,
-  verifyFresh: isRepack
-    ? (app, page, scenario) => verifyFresh(app, page, scenario, verifyRepackPdfAnnotations)
-    : verifyFresh,
-  openCalendar,
-  verifyCalendarEditor,
-});
+module.exports = { verifyRepackPdfAnnotations };
+
+if (require.main === module) {
+  runVerification({
+    baseVersion,
+    targetVersion: "1.2.0",
+    seedBaseline,
+    verifyMigrated,
+    verifyFresh: isRepack
+      ? (app, page, scenario) => verifyFresh(app, page, scenario, verifyRepackPdfAnnotations)
+      : verifyFresh,
+    openCalendar,
+    verifyCalendarEditor,
+  });
+}

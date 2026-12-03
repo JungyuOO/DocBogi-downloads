@@ -5,6 +5,7 @@ const { bridge, importDocuments, runVerification } = require("./verify_macos_can
 const { seedBaseline: seedExistingRecords, verifyMigrated: verifyExistingRecords } = require("./verify_macos_release_115.cjs");
 const { openCalendar, verifyCalendarEditor } = require("./verify_macos_release_116.cjs");
 const { verifyFresh: verifyExistingFresh } = require("./verify_macos_release_119.cjs");
+const { verifyRepackPdfAnnotations } = require("./verify_macos_release_120.cjs");
 
 const baseVersion = "1.2.0";
 const targetVersion = "1.3.0";
@@ -157,7 +158,7 @@ async function verifyMigrated(page, fixture, app, restarted) {
 }
 
 async function verifyFresh(app, page, scenario) {
-  await verifyExistingFresh(app, page, scenario);
+  await verifyExistingFresh(app, page, scenario, verifyRepackPdfAnnotations);
   await showLibrary(page);
   await verifyReleaseNotice(app, page);
   const { vault } = await bridge(page, "snapshot");
