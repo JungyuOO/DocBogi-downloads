@@ -9,7 +9,7 @@ const { verifyRepackPdfAnnotations } = require("./verify_macos_release_120.cjs")
 
 const baseVersion = "1.3.4";
 const targetVersion = "1.3.5";
-const announcementVersion = "1.3.5";
+const announcementVersion = "1.3.6";
 const release = { version: announcementVersion, buildNumber: 1 };
 const summary = "새 버전 알림에서 공식 릴리스 노트의 변경 내용을 바로 읽을 수 있습니다.";
 const notice = { ...release, summary };
