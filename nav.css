@@ -1,81 +1,79 @@
-:root { --mast-height: 64px; }
+:root {
+  --mast-height: 72px;
+  --mast-paper: oklch(97.1% .009 95);
+  --mast-ink: oklch(26.5% .029 249);
+  --mast-muted: oklch(42.5% .023 245);
+  --mast-focus: oklch(51% .16 260);
+  --mast-accent: oklch(36.2% .083 260);
+  --mast-line: oklch(86.7% .017 91);
+  --mast-line-strong: oklch(76.5% .019 91);
+  --mast-font: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
 
 .site-header {
   position: sticky;
   inset-block-start: 0;
   z-index: 10;
-  line-height: 1.65;
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
-}
-.header-inner, .brand, .site-nav {
-  display: flex;
-  align-items: center;
+  background: var(--mast-paper);
+  border-bottom: 1px solid var(--mast-line);
+  font: 400 16px/1.6 var(--mast-font);
 }
 .site-header .header-inner {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
-  width: min(var(--container, 1280px), calc(100% - 96px));
+  width: min(1280px, calc(100% - 2 * clamp(18px, 4.35vw, 64px)));
   min-height: calc(var(--mast-height) - 1px);
   margin-inline: auto;
+  padding-inline: 0;
 }
-.brand {
-  flex: 0 0 auto;
-  gap: 8px;
+.site-header .brand {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 9px;
   width: fit-content;
+  color: var(--mast-ink);
   text-decoration: none;
-  font: 700 1.58rem/1 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  letter-spacing: -.035em;
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -.045em;
 }
-.brand img { border-radius: 7px; }
-.site-header .brand { color: var(--ink); }
-.site-header .brand:hover { color: var(--accent); }
-.site-header a:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
-.site-nav {
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0 clamp(12px, 3vw, 36px);
-}
-.site-nav a {
+.site-header .brand img { width: 33px; height: 33px; border-radius: 7px; }
+.site-header a:focus-visible { outline: 2px solid var(--mast-focus); outline-offset: 4px; }
+.site-nav { display: flex; align-items: center; flex-wrap: wrap; gap: clamp(10px, 2vw, 26px); }
+.site-header .site-nav a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
-  color: var(--muted);
-  font-size: .85rem;
-  font-weight: 600;
+  min-height: 38px;
+  color: var(--mast-muted);
+  border: 0;
+  font-size: 14px;
+  font-weight: 650;
   text-decoration: none;
   white-space: nowrap;
 }
-.site-nav a:hover { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 4px; }
-.site-nav .nav-download {
-  min-height: 36px;
-  padding-inline: 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: 4px;
-  color: var(--accent-hover);
+.site-header .site-nav a:hover { text-decoration: underline; text-underline-offset: .21em; }
+.site-header .site-nav .nav-download {
+  color: var(--mast-accent);
+  border: 1px solid var(--mast-line-strong);
+  border-radius: 6px;
+  min-height: 32px;
+  padding: 6px 11px;
 }
-.site-nav .nav-download:hover { background: var(--sage); text-decoration: none; }
-
-@media (max-width: 960px) {
-  .site-header .header-inner { width: calc(100% - 64px); }
+@media (max-width: 740px) {
+  :root { --mast-height: 66px; }
+  .site-header .header-inner { min-height: 0; padding-block: 10px; gap: 6px 12px; flex-wrap: wrap; }
+  .site-nav { gap: 9px 14px; }
+  .site-header .site-nav a { min-height: 30px; font-size: 12px; }
 }
-
-@media (max-width: 735px) {
-  :root { --mast-height: 56px; }
-  .site-header .header-inner { width: calc(100% - 40px); min-height: 55px; }
-}
-
-@media (max-width: 560px) {
-  /* Anchor jumps clear both rows when the links wrap. */
-  :root { --mast-height: 81px; }
-}
-
-@media (max-width: 450px) {
-  .site-header .header-inner { width: calc(100% - 32px); gap: 8px; }
-  .brand { gap: 6px; font-size: 1.22rem; }
-  .brand img { width: 26px; height: 26px; }
-  .site-nav { column-gap: clamp(6px, 2vw, 12px); }
-  .site-nav a { font-size: .72rem; }
-  .site-nav .nav-download { gap: 3px; min-height: 32px; padding-inline: 6px; }
+@media (max-width: 460px) {
+  :root { --mast-height: 90px; }
+  .site-header .header-inner { display: grid; }
+  .site-nav { gap: 8px 11px; }
+  .site-header .brand { font-size: 20px; }
+  .site-header .brand img { width: 28px; height: 28px; }
+  .site-header .site-nav .nav-download { padding: 4px 6px; }
 }

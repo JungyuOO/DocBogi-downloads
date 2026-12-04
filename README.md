@@ -16,10 +16,10 @@ PDF, Word, PowerPoint, Excel, 한글 문서를 내 PC의 보관함에 모아 파
 
 | 운영체제 | 설치 파일 | 설치 방법 |
 | --- | --- | --- |
-| Windows x64 | [EXE 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.3.4/DocBogi-Setup-1.3.4-x64.exe) | EXE를 열고 설치 마법사를 진행합니다. |
-| macOS · Apple Silicon 및 Intel | [공용 DMG 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.3.4/DocBogi-1.3.4-mac-universal.dmg) | DMG를 열어 앱을 **응용 프로그램**으로 옮겨 실행합니다. |
+| Windows x64 | [EXE 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.3.5/DocBogi-Setup-1.3.5-x64.exe) | EXE를 열고 설치 마법사를 진행합니다. |
+| macOS · Apple Silicon 및 Intel | [공용 DMG 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.3.5/DocBogi-1.3.5-mac-universal.dmg) | DMG를 열어 앱을 **응용 프로그램**으로 옮겨 실행합니다. |
 
-**v1.3.4.** 본문 검색에서 정확히 일치하는 결과를 먼저 표시하고 일부 한글 공백과 줄바꿈을 보완한 결과를 이어 보여 줍니다. 스캔 PDF의 OCR에 실패한 페이지는 다시 처리하며, PPTX 내장 이미지가 한도를 넘어도 추출된 슬라이드 본문을 검색할 수 있습니다.
+**v1.3.5.** Claude Code를 공식 CLI의 Console 브라우저 로그인으로 연결해 요약과 검수에 사용할 수 있습니다. 작업실에서 현재 원문의 임시 사본을 별도 Claude Code 터미널로 열 수도 있습니다. [AI 연결 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#ai-connection)
 
 화면 가운데 **새 버전 알림**에서 변경 내용의 첫 문단을 읽을 수 있습니다. 전체 변경 내용은 **릴리스 노트**에서 확인하고, 설치 파일은 **공식 다운로드**에서 받습니다. 닫기, Esc, **나중에**를 누르면 이 버전의 자동 알림을 닫습니다. **설정 → 프로그램 업데이트 → 업데이트 확인**에서 다시 확인할 수 있습니다.
 
@@ -27,7 +27,7 @@ PDF, Word, PowerPoint, Excel, 한글 문서를 내 PC의 보관함에 모아 파
 
 v1.2.0 사용자는 위 설치 파일로 먼저 직접 업그레이드하세요. v1.3.0부터 새 버전 알림에서 **공식 다운로드**를 눌러 설치 파일을 직접 받을 수 있습니다.
 
-배포 파일의 SHA-256은 릴리스에 있습니다. 첫 실행 때 Windows SmartScreen이나 macOS Gatekeeper가 표시되면 사용 가이드의 설치 항목을 확인하세요. [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.3.4) · [설치 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#install)
+배포 파일의 SHA-256은 릴리스에 있습니다. 첫 실행 때 Windows SmartScreen이나 macOS Gatekeeper가 표시되면 사용 가이드의 설치 항목을 확인하세요. [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.3.5) · [설치 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#install)
 
 ## 메뉴 찾기
 
@@ -114,7 +114,7 @@ v1.2.0 사용자는 위 설치 파일로 먼저 직접 업그레이드하세요.
 | 제공자 | 연결 방법 |
 | --- | --- |
 | Codex | **브라우저로 연결**을 눌러 계정에 로그인합니다. DocBogi가 공식 연결 도구를 준비합니다. 문서 작업실의 AI 요청에도 사용합니다. |
-| Claude API | 프로필에 모델명과 API 키를 입력합니다. 시각 자료 분석에는 이미지 입력을 지원하는 모델을 사용합니다. |
+| Claude Code | 공식 Claude Code CLI 2.1.144 이상을 설치한 뒤 Console 브라우저 로그인과 연결 테스트를 완료합니다. API 사용량은 Console 조직에 청구됩니다. 기존 Claude API 프로필도 계속 사용할 수 있습니다. |
 | OpenAI 호환 서버 | 서버 기본 주소 또는 Chat Completions 요청 주소를 입력합니다. 서버가 요구하는 모델명과 API 키를 추가합니다. |
 
 보관함과 분석 결과는 사용자 PC에 저장됩니다. 파일 가져오기, 폴더 정리, 파일명·본문 검색과 스캔 PDF의 문자 인식(OCR), 작업실에서의 직접 수정은 AI 연결 없이 사용할 수 있습니다.

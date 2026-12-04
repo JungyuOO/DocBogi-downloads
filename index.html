@@ -3,390 +3,175 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="독보기로 업무 문서를 모으고 본문을 검색하세요. AI로 분류와 요약을 확인하고 원문 근거와 업무 일정을 연결하세요.">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#f7f4ec">
-  <link rel="icon" href="media/icon.png?v=3" type="image/png">
-  <link rel="stylesheet" href="nav.css?v=1">
-  <link rel="stylesheet" href="style.css?v=22">
-  <link rel="stylesheet" href="vendor/threeui/sliding-text-cta.css">
-  <script src="demo.js?v=15" defer></script>
-  <title>독보기 · 업무 문서 관리 앱</title>
+  <meta name="theme-color" content="#f6f5ef">
+  <meta name="description" content="독보기로 업무 문서를 내 PC에 모으고 본문을 검색하세요. 스캔 PDF도 검색어가 나온 페이지에서 확인할 수 있습니다.">
+  <link rel="icon" href="./media/icon.png" type="image/png">
+  <link rel="stylesheet" href="./nav.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./src/landing.tsx"></script>
+  <title>업무 문서 검색과 관리, 독보기</title>
 </head>
 <body>
-  <a class="skip-link" href="#main">본문으로 이동</a>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="./" aria-label="독보기 홈">
-        <img src="media/icon.png?v=3" alt="" width="34" height="34">
-        <span>독보기</span>
+<a class="skip" href="#main">본문으로 이동</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="./" aria-label="독보기 홈"><img src="./media/icon.png" width="33" height="33" alt=""><span>독보기</span></a>
+    <nav class="site-nav" aria-label="주 메뉴">
+      <a href="#details">업무 흐름</a>
+      <a href="#demo">사용 영상</a>
+      <a href="./user-guide.html">사용 가이드</a>
+      <a class="nav-download" href="#install">다운로드 <span aria-hidden="true">↓</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="frame hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+
+      <h1 id="hero-title">검색어 하나로<br>원문 페이지까지</h1>
+      <p>스캔한 문서도 내 컴퓨터에서 검색하고, 단어가 나온 페이지를 바로 여세요.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="#downloads">독보기 다운로드 <span aria-hidden="true">↓</span></a>
+        <a class="button quiet" href="#sample">검색 체험 <span aria-hidden="true">↗</span></a>
+      </div>
+
+    </div>
+    <figure class="hero-desk">
+      <img class="desk-photo" src="./media/archive-desk.webp" alt="" width="1450" height="967" fetchpriority="high">
+      <div class="hero-product">
+        <img class="hero-screen" src="./media/docbogi-actions-130.jpg" width="1440" height="904" alt="독보기 실제 화면. 왼쪽에 폴더와 작업 메뉴, 가운데 문서 목록, 오른쪽 문서 상세가 있습니다." fetchpriority="high">
+      </div>
+      <a class="hero-example" href="#sample" data-hero-example>
+        <span class="hero-page">해안 안전 점검 보고서.pdf <span>2쪽</span></span>
+        <span class="hero-quote">야간 점검에는 <mark>등대</mark> 점등 상태를 확인합니다.</span>
+        <span class="hero-example-link">이 검색 결과 체험하기 <span aria-hidden="true">↗</span></span>
       </a>
-      <nav class="site-nav" aria-label="주 메뉴">
-        <a href="#details">업무 흐름</a>
-        <a href="#demo">사용 영상</a>
-        <a href="user-guide.html">사용 가이드</a>
-        <a class="nav-download" href="#install">다운로드 <span aria-hidden="true">↓</span></a>
-      </nav>
+      <figcaption class="sr-only">독보기 실제 문서 보관함 화면과 검색 결과 예시</figcaption>
+    </figure>
+  </section>
+
+  <section class="frame sample section" id="sample" aria-labelledby="sample-title">
+    <div class="sample-copy">
+
+      <h2 id="sample-title">검색 결과에서<br>원문으로 바로.</h2>
+      <p>예시 키워드 <mark>등대</mark>로 검색한 뒤 결과를 눌러 보세요. 어떤 페이지에서 찾았는지 확인하는 흐름을 체험할 수 있습니다.</p>
+      <a class="text-link" href="./user-guide.html#library">가져오기와 검색 사용법 <span aria-hidden="true">↗</span></a>
     </div>
-  </header>
-
-  <main id="main" tabindex="-1">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="container hero-layout">
-        <div class="hero-copy">
-          <p class="section-label">내 PC의 업무 문서 보관함</p>
-          <h1 id="hero-title">문서를 놓으면, <span>정리가 시작됩니다</span></h1>
-        </div>
-        <div class="hero-index">
-          <p class="hero-description">파일명이 기억나지 않아도 본문으로 찾으세요. 스캔 PDF도 이 PC에서 글자를 읽어 검색하고, 일치하는 페이지를 엽니다.</p>
-          <section class="download-group" id="downloads" aria-label="운영체제별 다운로드" aria-describedby="download-status">
-            <div class="platforms">
-              <a class="platform platform-primary" href="https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.3.4/DocBogi-Setup-1.3.4-x64.exe" aria-label="Windows x64 EXE 다운로드">
-                <span><strong>Windows</strong><small>x64 · EXE</small></span><span class="download-arrow" aria-hidden="true">↓</span>
-              </a>
-              <a class="platform" href="https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.3.4/DocBogi-1.3.4-mac-universal.dmg" aria-label="macOS Apple Silicon 및 Intel 공용 DMG 다운로드">
-                <span><strong>macOS</strong><small>Universal · DMG</small></span><span class="download-arrow" aria-hidden="true">↓</span>
-              </a>
-            </div>
-            <p id="download-status">v1.3.4 <span aria-hidden="true">·</span> <a href="user-guide.html">사용 가이드</a> <span aria-hidden="true">·</span> <a href="https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.3.4">SHA-256 확인</a></p>
-          </section>
-        </div>
-
-        <section class="sample" id="sample" aria-labelledby="sample-title" data-sample data-state="ready">
-          <header class="sample-header">
-            <h2 id="sample-title"><span class="file-tab" aria-hidden="true"></span>샘플 문서 체험</h2>
-            <button class="sample-reset" type="button" data-sample-reset hidden>처음부터 <span aria-hidden="true">↺</span></button>
-          </header>
-          <div class="sample-body" data-sample-surface>
-            <div class="sample-scene" data-sample-scene aria-hidden="true">
-              <div class="sample-folder-back" data-sample-plane="6"></div>
-              <div class="sample-paper-carrier">
-                <div class="sample-paper-underlay" data-sample-plane="11"></div>
-                <div class="sample-paper-underlay" data-sample-plane="16"></div>
-                <div class="sample-paper" data-sample-plane="24" data-sample-file>
-                  <span class="sample-paper-meta">DOCX · 1쪽</span>
-                  <strong>온보딩 워크숍<br>운영안</strong>
-                  <span class="sample-paper-date">2026. 12.</span>
-                  <span class="sample-paper-lines"></span>
-                </div>
-              </div>
-              <div class="sample-folder-front" data-sample-plane="9" data-sample-drop>
-                <span>내 보관함</span>
-              </div>
-              <span class="sample-dotted-arrow">→</span>
-              <span class="sample-scene-caption">온보딩 워크숍 운영안.docx</span>
-            </div>
-
-            <section class="sample-result" data-sample-panel="summary" aria-labelledby="sample-summary-title" hidden>
-              <p class="sample-kicker">분류 미리보기 <span>보관함 / 교육·행사</span></p>
-              <h3 id="sample-summary-title" tabindex="-1">온보딩 워크숍 운영안 요약</h3>
-              <dl class="sample-facts">
-                <div><dt>운영 기간</dt><dd>12월 8일~10일, 신규 입사자 대상</dd></div>
-                <div><dt>준비 마감</dt><dd>12월 4일까지 참가자 명단 확정</dd></div>
-              </dl>
-              <div class="sample-links">
-                <button type="button" data-sample-view="proof">원문 근거 보기 <span aria-hidden="true">↗</span></button>
-                <button type="button" data-sample-view="calendar">일정 예시 보기 <span aria-hidden="true">↗</span></button>
-              </div>
-            </section>
-            <section class="sample-result" data-sample-panel="proof" aria-labelledby="sample-proof-title" hidden>
-              <p class="sample-kicker">온보딩 워크숍 운영안.docx <span>1쪽</span></p>
-              <h3 id="sample-proof-title" tabindex="-1">요약의 원문 근거</h3>
-              <blockquote>신규 입사자 온보딩 워크숍은 <mark>2026년 12월 8일부터 10일까지</mark> 진행합니다. 인사팀은 <mark>12월 4일까지 참가자 명단</mark>을 확정합니다.</blockquote>
-              <div class="sample-links">
-                <button type="button" data-sample-view="summary">요약으로 <span aria-hidden="true">↶</span></button>
-                <button type="button" data-sample-view="calendar">일정 예시 보기 <span aria-hidden="true">↗</span></button>
-              </div>
-            </section>
-            <section class="sample-result" data-sample-panel="calendar" aria-labelledby="sample-calendar-title" hidden>
-              <p class="sample-kicker">업무 캘린더 <span>2026년 12월</span></p>
-              <h3 id="sample-calendar-title" tabindex="-1">워크숍 기간 일정</h3>
-              <div class="sample-calendar-days" aria-label="12월 8일 화요일부터 10일 목요일까지" role="group">
-                <span>화 <strong>08</strong></span><span>수 <strong>09</strong></span><span>목 <strong>10</strong></span>
-              </div>
-              <p class="sample-document-link">연결 문서 <button type="button" data-sample-view="proof">온보딩 워크숍 운영안.docx <span aria-hidden="true">↗</span></button></p>
-              <div class="sample-links">
-                <button type="button" data-sample-view="summary">요약으로 <span aria-hidden="true">↶</span></button>
-              </div>
-            </section>
-          </div>
-
-          <div class="sample-footer">
-            <div data-sample-intro hidden>
-              <p class="sample-instructions" data-sample-instructions>버튼으로 샘플 문서를 분류해 보세요.</p>
-              <button class="sample-action threeui-sliding-cta" type="button" data-sample-classify>
-                <span class="threeui-sliding-cta__label">샘플 문서 분류하기</span>
-                <span class="threeui-sliding-cta__label threeui-sliding-cta__label--incoming" aria-hidden="true">샘플 문서 분류하기</span>
-              </button>
-            </div>
-            <nav class="sample-next" aria-label="체험 다음 단계" data-sample-next hidden>
-              <a class="sample-next-screens" href="#details">실제 앱 화면 보기 <span aria-hidden="true">↓</span></a>
-              <a class="sample-next-install" href="#install">내 기기에 설치 <span aria-hidden="true">↓</span></a>
-            </nav>
-            <p class="sample-note">미리 준비된 예시입니다. 파일 업로드는 없습니다.</p>
-            <p class="sr-only" role="status" data-sample-status></p>
-            <noscript>
-              <p class="sample-fallback">온보딩 워크숍 운영안 → 교육·행사 폴더. 워크숍은 12월 8일~10일, 참가자 명단은 12월 4일까지 확정합니다.</p>
-            </noscript>
-          </div>
-        </section>
+    <div class="search-demo" id="search-demo">
+      <div class="demo-top"><span>문서 내 검색</span><small>예시 문서 체험</small></div>
+      <div class="demo-fallback">
+        <p><strong>검색 예시</strong> <mark>등대</mark></p>
+        <p><a href="#sample-origin">해안 안전 점검 보고서.pdf <span>2쪽</span></a></p>
+        <div id="sample-origin"><p>야간 현장 점검에는 <mark>등대</mark> 점등 상태와 안내 표지의 시인성을 확인합니다.</p></div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="walkthrough" id="details" aria-labelledby="details-title">
-      <div class="story-surface container" data-story>
-        <div class="story-dock">
-          <header class="story-intro">
-            <p class="section-label">업무 흐름</p>
-            <h2 id="details-title">찾은 문서를<br>업무에 쓰기까지</h2>
-            <p>독보기의 실제 화면으로 살펴보세요.</p>
-          </header>
-          <nav class="story-nav" aria-label="업무 흐름 단계">
-            <ol>
-              <li><a href="#stage-find"><span>01</span> 본문으로 찾기</a></li>
-              <li><a href="#stage-classify"><span>02</span> 분류 미리보기</a></li>
-              <li><a href="#stage-review"><span>03</span> 원문으로 검수</a></li>
-              <li><a href="#stage-calendar"><span>04</span> 일정에 연결</a></li>
-            </ol>
-          </nav>
-        </div>
-        <ol class="story-stages" aria-label="업무 흐름">
-          <li class="story-stage" data-stage="find" id="stage-find" tabindex="-1">
-            <span class="legacy-anchor" id="preview-proposal" aria-hidden="true"></span>
-            <article class="stage-material">
-              <div class="stage-copy">
-                <h3>파일명이 기억나지 않아도</h3>
-                <p>PDF, Word, PowerPoint, Excel, 한글 문서를 가져오세요. 저장한 폴더나 파일명이 기억나지 않아도 본문에 있는 단어로 찾을 수 있습니다.</p>
-              </div>
-              <figure class="stage-preview">
-                <img src="media/library-113.webp" alt="보관함의 파일 목록, 왼쪽 폴더 탐색 및 검색 필터" width="1440" height="904" loading="lazy">
-                <figcaption>보관함 · 문서 검색</figcaption>
-              </figure>
-            </article>
-          </li>
-          <li class="story-stage" data-stage="classify" id="stage-classify" tabindex="-1">
-            <article class="stage-material">
-              <div class="stage-copy">
-                <h3>옮기기 전에 분류 결과 확인</h3>
-                <p>자동 정리함에서 분류 규칙을 적용하기 전에 문서별 이동 위치를 확인할 수 있습니다. 처리 현황에서 대기 중이거나 실패한 작업도 확인하세요.</p>
-              </div>
-              <figure class="stage-preview">
-                <img src="media/classification-113.webp" alt="자동 분류 규칙에서 회의록의 이동 예정 폴더를 미리 확인하는 화면" width="1440" height="904" loading="lazy">
-                <figcaption>자동 정리함 · 분류 결과 미리보기</figcaption>
-              </figure>
-            </article>
-          </li>
-          <li class="story-stage" data-stage="review" id="stage-review" tabindex="-1">
-            <article class="stage-material">
-              <div class="stage-copy">
-                <h3>요약과 검수는 원문을 곁에</h3>
-                <p>AI를 연결하면 요약과 오탈자 후보를 확인할 수 있습니다. 문서 작업실에서 근거 문장을 찾아 읽고, 지원되는 문서를 고쳐 같은 형식의 사본으로 저장하세요.</p>
-              </div>
-              <figure class="stage-preview">
-                <img src="media/evidence-113.webp" alt="문서 작업실에서 제출 기한의 근거 문장이 강조된 화면" width="1440" height="904" loading="lazy">
-                <figcaption>문서 작업실 · 원문 근거</figcaption>
-              </figure>
-            </article>
-          </li>
-          <li class="story-stage" data-stage="calendar" id="stage-calendar" tabindex="-1">
-            <span class="legacy-anchor" id="preview-contract" aria-hidden="true"></span>
-            <span class="legacy-anchor" id="preview-internal" aria-hidden="true"></span>
-            <article class="stage-material">
-              <div class="stage-copy">
-                <h3>문서에 적힌 날짜를 일정으로</h3>
-                <p>왼쪽 메뉴에서 업무 캘린더를 열면 가운데에 일정이 표시됩니다. 날짜나 일정을 선택하면 오른쪽 편집 창에서 시작일·종료일을 바꾸고, 연결 문서의 원문을 열 수 있습니다.</p>
-              </div>
-              <figure class="stage-preview">
-                <img src="media/calendar-116.webp" alt="가운데 월간 캘린더의 기간 일정과 오른쪽 일정 편집 창" width="1600" height="868" loading="lazy">
-                <figcaption>업무 캘린더 · 기간 일정과 편집 창</figcaption>
-              </figure>
-            </article>
-          </li>
-        </ol>
+  <section class="feature-band section" id="details" aria-labelledby="details-title">
+    <div class="frame">
+      <div class="section-head">
+        <div><h2 id="details-title">찾은 문서를 업무에 쓰기까지.</h2></div>
+        <p>원문과 검토 내용을 함께 보고, 확인한 날짜를 일정에 기록하세요.</p>
       </div>
-    </section>
-
-    <section class="product-demo" aria-labelledby="demo-title" id="demo" data-theater>
-      <div class="container theater">
-        <div class="theater-index">
-          <header class="demo-heading">
-            <p class="section-label">DocBogi v1.3.0 촬영</p>
-            <h2 id="demo-title">사용 영상</h2>
-            <p>스캔 PDF에서 단어를 검색하고, 원문 페이지를 연 뒤 PDF 작업실에서 하이라이트 사본을 저장하는 과정을 확인하세요.</p>
-          </header>
-          <nav class="theater-chapters" aria-label="사용 영상 선택">
-            <a href="#demo-main" data-reel-link>
-              <span class="theater-play" aria-hidden="true">▷</span>
-              <span><strong>문서 검수와 일정</strong><small>3분 16초</small></span>
-            </a>
-            <a href="#demo-more" data-reel-link>
-              <span class="theater-play" aria-hidden="true">▷</span>
-              <span><strong>분류·질문·인수인계</strong><small>1분 10초</small></span>
-            </a>
-          </nav>
+      <article class="primary-feature" id="stage-find">
+        <span id="preview-proposal" class="legacy-anchor"></span>
+        <div class="feature-text">
+          <h3>본문으로 찾고, 원문을 읽으세요</h3>
+          <p>파일을 추가하거나 수정하면 검색 결과에도 반영됩니다. 스캔한 문서는 글자를 인식한 뒤 해당 페이지를 열 수 있습니다.</p>
+          <a class="text-link" href="./user-guide.html#library">검색 사용법 <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="theater-screen">
-          <figure class="demo" id="demo-main" data-reel>
-            <video controls muted playsinline preload="none" poster="media/docbogi-actions-130.jpg"
-                   aria-label="문서 검수와 일정 사용 영상" aria-describedby="demo-caption">
-              <source src="media/docbogi-actions-130.mp4" type="video/mp4">
-              <track kind="captions" src="media/docbogi-actions-130.ko.vtt" srclang="ko" label="한국어">
-              <a href="media/docbogi-actions-130.mp4">영상 파일 열기</a>
-            </video>
-            <figcaption id="demo-caption"><span>스캔 PDF 검색과 원문 이동, 문서 검수와 사본 저장, 일괄 정리, 업무대장, 자동화, 업무 캘린더</span>
-              <a href="media/docbogi-actions-130.mp4">영상 파일 <span aria-hidden="true">↗</span></a></figcaption>
-          </figure>
-          <figure class="demo" id="demo-more" data-reel>
-            <video controls muted playsinline preload="none" poster="media/docbogi-actions-more-130.jpg"
-                   aria-label="분류·질문·인수인계 사용 영상" aria-describedby="demo-more-caption">
-              <source src="media/docbogi-actions-more-130.mp4" type="video/mp4">
-              <track kind="captions" src="media/docbogi-actions-more-130.ko.vtt" srclang="ko" label="한국어">
-              <a href="media/docbogi-actions-more-130.mp4">영상 파일 열기</a>
-            </video>
-            <figcaption id="demo-more-caption"><span>분류 결과 미리보기, AI 답변의 원문 인용, 프로젝트 인수인계</span>
-              <a href="media/docbogi-actions-more-130.mp4">영상 파일 <span aria-hidden="true">↗</span></a></figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <section class="uses container" id="use-cases" aria-labelledby="navigation-title">
-      <header class="uses-heading">
-        <p class="section-label">실무 활용</p>
-        <h2 id="navigation-title">계약 검토부터 인수인계까지</h2>
-      </header>
-      <article class="outcome outcome-calendar">
-        <div class="outcome-copy">
-          <p class="folder-label"><span class="file-tab" aria-hidden="true"></span> 업무 캘린더</p>
-          <h3 id="contract-workflows-title">계약 종료일을 놓치지 않게</h3>
-          <p>계약서에 나온 날짜를 일정에 기록하고 시작일이나 종료일을 기준으로 알림을 받으세요.</p>
-          <a class="text-link" href="user-guide.html#calendar">캘린더 사용법 <span aria-hidden="true">↗</span></a>
-        </div>
-        <figure class="outcome-capture">
-          <img src="media/calendar-116.webp" alt="여러 날에 걸친 일정과 연결 문서를 확인하는 독보기 업무 캘린더" width="1600" height="868" loading="lazy">
-          <figcaption>업무 캘린더 · 기간 일정과 편집 창</figcaption>
-        </figure>
+        <figure class="product-frame"><img src="./media/docbogi-actions-130.jpg" width="1440" height="904" alt="독보기 전체 문서 목록, 검색창 및 문서 설명 패널" loading="lazy"></figure>
       </article>
-      <div class="outcome-pair">
-        <article class="outcome outcome-ledger">
-          <div class="outcome-copy">
-            <p class="folder-label"><span class="file-tab" aria-hidden="true"></span> 업무대장</p>
-            <h3>대장에서 확정하고 엑셀로</h3>
-            <p>계약 종료일과 금액을 원문과 대조해 확정하세요. 이미 쓰는 엑셀 양식의 기록 위치를 확인한 뒤 확정값으로 새 사본을 만듭니다.</p>
-            <a class="text-link" href="user-guide.html#ledger">업무대장 사용법 <span aria-hidden="true">↗</span></a>
-          </div>
-          <figure class="outcome-capture">
-            <img src="media/ledger-detail.webp" alt="유지보수 계약대장의 고객사, 계약 금액, 계약 종료일이 표시된 표" width="810" height="494" loading="lazy">
-            <figcaption>업무대장 · 유지보수 계약</figcaption>
-          </figure>
+      <div class="feature-columns">
+        <article id="stage-classify" class="feature">
+          <h3>반복해서 들어오는 문서는 규칙으로</h3>
+          <p>파일명이나 본문 조건에 맞는 문서를 찾고, 자동 분류 규칙을 적용하기 전에 결과를 미리 봅니다.</p>
+          <a class="text-link" href="./user-guide.html#classification">분류 규칙 사용법 <span aria-hidden="true">↗</span></a>
+          <figure class="product-frame"><img src="./media/classification-113.webp" alt="실제 자동 분류 규칙 및 결과 미리보기" loading="lazy"></figure>
         </article>
-        <article class="outcome outcome-handover">
-          <div class="outcome-copy">
-            <p class="folder-label"><span class="file-tab" aria-hidden="true"></span> 프로젝트 모음</p>
-            <h3 id="workflows-title">팀에 넘길 문서와 근거를 한 번에</h3>
-            <p>프로젝트 모음에 관련 문서를 모으고, 확정한 대장 값과 승인한 원문 인용, 메모를 첨부와 함께 ZIP으로 저장하세요.</p>
-            <a class="text-link" href="user-guide.html#handover">인수인계 사용법 <span aria-hidden="true">↗</span></a>
-          </div>
-          <figure class="outcome-capture">
-            <img src="media/handover-detail.webp" alt="프로젝트 인수인계에 계약서 첨부와 원문 발췌를 선택하는 화면" width="810" height="564" loading="lazy">
-            <figcaption>프로젝트 인수인계 · 문서와 원문 발췌</figcaption>
-          </figure>
+        <article id="stage-review" class="feature">
+          <h3>검수 후보에서 원문 위치까지</h3>
+          <p>AI로 요약과 검수 후보를 확인하고, 근거가 있는 원문 위치를 작업실에서 엽니다. PDF 표시나 편집 결과는 사본으로 저장합니다.</p>
+          <a class="text-link" href="./user-guide.html#review">요약과 검수 사용법 <span aria-hidden="true">↗</span></a>
+          <figure class="product-frame"><img src="./media/evidence-113.webp" alt="독보기 문서 작업실의 원문 근거 화면" loading="lazy"></figure>
         </article>
-      </div>
-      <p class="uses-note">사용 가이드에서 <a class="text-link" href="user-guide.html#saved-views">검색 필터와 일괄 정리</a>, <a class="text-link" href="user-guide.html#automation">업무 자동화</a>도 살펴보세요.</p>
-    </section>
-
-    <section class="install" id="install" aria-labelledby="install-title">
-      <div class="container">
-        <header class="install-heading">
-          <p class="section-label">다운로드 · v1.3.4</p>
-          <h2 id="install-title">내 기기에 맞는 설치 파일</h2>
-          <p>v1.2.0을 사용 중이라면 아래 설치 파일로 먼저 직접 업그레이드하세요. 설치 후에는 새 버전이 화면 가운데 알림으로 표시됩니다. 설정의 프로그램 업데이트에서도 다시 확인할 수 있습니다.</p>
-        </header>
-        <div class="install-platforms">
-          <article class="install-platform">
-            <div><h3>Windows</h3><p class="install-architecture">x64 · EXE</p></div>
-            <p>EXE를 열고 설치 마법사를 따라 진행하세요. 게시자 서명이 없어 SmartScreen 안내가 표시될 수 있습니다.</p>
-            <a class="platform platform-primary" href="https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.3.4/DocBogi-Setup-1.3.4-x64.exe">
-              Windows 설치 파일 <span aria-hidden="true">↓</span>
-            </a>
-          </article>
-          <article class="install-platform">
-            <div><h3>macOS</h3><p class="install-architecture">Apple Silicon 및 Intel · Universal DMG</p></div>
-            <p>DMG를 열고 DocBogi를 응용 프로그램 폴더로 옮기세요. 이 배포본은 임시 서명되어 있으며 Apple 공증을 받지 않았습니다.</p>
-            <a class="platform" href="https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.3.4/DocBogi-1.3.4-mac-universal.dmg">
-              macOS 설치 파일 <span aria-hidden="true">↓</span>
-            </a>
-          </article>
-        </div>
-        <div class="install-links">
-          <a class="text-link" href="user-guide.html#install">SmartScreen 및 Gatekeeper 안내 <span aria-hidden="true">↗</span></a>
-          <a class="text-link" href="https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.3.4">공식 배포 파일의 SHA-256 <span aria-hidden="true">↗</span></a>
-        </div>
-      </div>
-    </section>
-
-    <section class="faq" id="faq" aria-labelledby="faq-title">
-      <div class="container faq-layout">
-        <header>
-          <h2 id="faq-title">자주 묻는 질문</h2>
-        </header>
-        <div class="faq-list">
-          <details>
-            <summary>설치할 때 운영체제 보안 안내가 나오나요?</summary>
-            <div class="faq-answer">
-              <p>Windows에서는 SmartScreen 안내가 표시될 수 있습니다. macOS 앱은 임시 서명으로 배포되며 Apple 공증을 받지 않았습니다. 공식 릴리스의 SHA-256과 파일을 대조하고 사용 가이드의 설치 단계를 확인하세요. <a href="user-guide.html#install">설치 안내</a></p>
-            </div>
-          </details>
-          <details>
-            <summary>파일은 어디에 저장되나요?</summary>
-            <div class="faq-answer">
-              <p>가져온 문서는 내 PC에서 고른 보관함에 복사됩니다. DocBogi는 보관함 안의 변경을 감지하며 가져오기 전 위치의 원본은 그대로 둡니다. AI로 분석할 때는 필요한 추출 텍스트나 이미지가 연결한 제공자에게 전송됩니다.</p>
-            </div>
-          </details>
-          <details>
-            <summary>AI를 연결하기 전에도 쓸 수 있나요?</summary>
-            <div class="faq-answer">
-              <p>문서를 가져와 정리하고, 스캔 PDF를 포함한 본문 검색을 인터넷 없이 사용할 수 있습니다. 추출할 때 나뉜 한글 단어도 일부 찾을 수 있고, 결과에서 해당 PDF 페이지를 열 수 있습니다. 작업실에서 직접 고쳐 사본을 저장할 수도 있습니다. AI 요약·검수, 자동 분류, 문서에 질문하는 기능을 쓰려면 제공자를 연결하세요.</p>
-            </div>
-          </details>
-          <details>
-            <summary>한글과 엑셀 문서도 열 수 있나요?</summary>
-            <div class="faq-answer">
-              <p>HWP 5·HWPX, XLSX·XLS를 비롯해 PDF, DOCX, PPTX를 가져올 수 있습니다. 파일에 따라 작업실에서 본문이나 텍스트 셀을 수정할 수 있고, PDF에는 하이라이트와 메모를 추가할 수 있습니다. 형식별 범위는 사용 가이드에서 확인하세요. <a href="user-guide.html#formats">지원 파일 보기</a></p>
-            </div>
-          </details>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-main">
-        <section class="footer-invitation" aria-labelledby="ready-title">
-          <h2 id="ready-title">첫 보관함을 열어 보세요</h2>
-          <a class="text-link" href="#install">Windows · macOS 설치 파일 <span aria-hidden="true">↑</span></a>
-        </section>
-        <nav aria-label="제품 안내">
-          <a href="#details">업무 흐름</a>
-          <a href="#demo">사용 영상</a>
-          <a href="#faq">자주 묻는 질문</a>
-        </nav>
-        <nav aria-label="배포와 지원">
-          <a href="user-guide.html">사용 가이드 <span aria-hidden="true">↗</span></a>
-          <a href="https://github.com/JungyuOO/DocBogi-downloads/releases">GitHub 릴리스 <span aria-hidden="true">↗</span></a>
-        </nav>
-      </div>
-      <div class="footer-colophon">
-        <a class="brand" href="#main">
-          <img src="media/icon.png?v=3" alt="" width="28" height="28">
-          <span>독보기</span>
-        </a>
-        <a class="back-to-top" href="#main">맨 위로 <span aria-hidden="true">↑</span></a>
       </div>
     </div>
-  </footer>
+  </section>
+
+  <section class="video-band section" id="demo" aria-labelledby="demo-title">
+    <div class="frame">
+      <div class="section-head">
+        <div><h2 id="demo-title">사용 영상</h2></div>
+        <div id="video-switch"></div>
+      </div>
+      <div class="film-stack">
+      <figure class="film" id="demo-main">
+        <div class="film-stage"><video vite-ignore controls playsinline preload="none" poster="./media/docbogi-actions-130.jpg" width="1440" height="904" aria-label="독보기 본편 사용 영상">
+          <source vite-ignore src="./media/docbogi-actions-130.mp4" type="video/mp4">
+          <track vite-ignore kind="captions" src="./media/docbogi-actions-130.ko.vtt" srclang="ko" label="한국어">
+        </video></div>
+        <figcaption id="demo-caption"><span>스캔 PDF 검색, 원문 확인, 검수, 사본 저장, 업무 캘린더</span><a href="./media/docbogi-actions-130.mp4">영상 파일 ↗</a></figcaption>
+      </figure>
+      <figure class="film" id="demo-more">
+        <div class="film-stage"><video vite-ignore controls playsinline preload="none" poster="./media/docbogi-actions-more-130.jpg" width="1440" height="904" aria-label="독보기 보조 사용 영상">
+          <source vite-ignore src="./media/docbogi-actions-more-130.mp4" type="video/mp4">
+          <track vite-ignore kind="captions" src="./media/docbogi-actions-more-130.ko.vtt" srclang="ko" label="한국어">
+        </video></div>
+        <figcaption id="demo-more-caption"><span>분류 결과 미리보기, 원문을 인용한 AI 답변, 프로젝트 인수인계</span><a href="./media/docbogi-actions-more-130.mp4">영상 파일 ↗</a></figcaption>
+      </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="frame section uses" id="use-cases" aria-labelledby="use-title">
+    <div class="section-head">
+      <div><h2 id="use-title">검토할 계약부터<br>다음 담당자에게 넘길 자료까지.</h2></div>
+    </div>
+    <article class="calendar-feature" id="stage-calendar">
+      <span id="preview-contract" class="legacy-anchor"></span><span id="preview-internal" class="legacy-anchor"></span>
+      <figure class="product-frame"><img src="./media/calendar-116.webp" alt="독보기 업무 캘린더와 기간 일정 편집 창" loading="lazy"></figure>
+      <div class="feature-text"><h3>기한을 찾은 자리에서 일정으로</h3><p>계약 종료일과 제출일을 문서에서 확인하고 업무 캘린더에 연결합니다. 시작일과 종료일을 등록하고 필요하면 알림을 설정하세요.</p><a class="text-link" href="./user-guide.html#calendar">업무 캘린더 사용법 <span aria-hidden="true">↗</span></a></div>
+    </article>
+    <div class="feature-columns secondary-uses">
+      <article class="feature"><h3>대장에서 확정하고 엑셀로</h3><p>계약 금액과 기한을 원문과 대조해 확정하고 기존 엑셀 양식의 새 사본으로 내보냅니다.</p><a class="text-link" href="./user-guide.html#ledger">업무대장 사용법 <span aria-hidden="true">↗</span></a></article>
+      <article class="feature"><h3>팀에 넘길 문서와 근거를 한 번에</h3><p>프로젝트 문서에 관련 메모와 근거를 함께 담아 인수인계 파일로 저장합니다.</p><a class="text-link" href="./user-guide.html#handover">인수인계 사용법 <span aria-hidden="true">↗</span></a></article>
+    </div>
+  </section>
+
+  <section class="download-band section" id="install" aria-labelledby="install-title">
+    <div class="frame download-inner" id="downloads">
+      <div class="download-copy">
+        <p class="release-label">DocBogi v1.3.5</p>
+        <h2 id="install-title">내 기기에 맞는<br>독보기 받기.</h2>
+        <p>문서 검색과 스캔 PDF OCR은 AI 연결 없이 사용할 수 있습니다.</p>
+        <div class="download-links"><a href="./user-guide.html#install">설치 안내 ↗</a><a href="https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.3.5">릴리스와 SHA-256 ↗</a></div>
+      </div>
+      <div class="download-options" aria-label="운영체제별 다운로드">
+        <a href="https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.3.5/DocBogi-Setup-1.3.5-x64.exe"><span><strong>Windows</strong><small>x64 EXE 설치 파일</small></span><span class="platform-arrow" aria-hidden="true">↓</span></a>
+        <a href="https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.3.5/DocBogi-1.3.5-mac-universal.dmg"><span><strong>macOS</strong><small>Apple Silicon 및 Intel 공용 DMG</small></span><span class="platform-arrow" aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="frame section faq" id="faq" aria-labelledby="faq-title">
+    <div><h2 id="faq-title">자주 묻는 질문</h2></div>
+    <div class="faq-body">
+      <details><summary>AI 연결 없이 문서를 검색할 수 있나요?</summary><p>파일명과 본문 검색은 내 PC에서 동작합니다. 스캔 PDF도 로컬 OCR이 완료되면 같은 검색창에서 찾을 수 있습니다.</p></details>
+      <details><summary>어떤 AI를 연결할 수 있나요?</summary><p>Codex 계정, Claude Code의 Console 브라우저 로그인, OpenAI 호환 서버를 지원합니다. Claude Console은 조직의 API 사용량으로 과금됩니다. <a href="./user-guide.html#ai-connection">AI 연결 안내</a></p></details>
+      <details><summary>어떤 문서를 가져올 수 있나요?</summary><p>PDF, DOCX, PPTX, XLSX·XLS, HWP·HWPX를 지원합니다. 형식에 따라 추출과 사본 편집 범위가 다릅니다. <a href="./user-guide.html#formats">지원 파일과 범위</a></p></details>
+      <details><summary>설치 경고가 표시되면 어떻게 하나요?</summary><p>Windows에서는 SmartScreen, macOS에서는 Gatekeeper 안내가 표시될 수 있습니다. macOS 앱은 Apple 공증을 받지 않았습니다. 공식 릴리스의 SHA-256과 대조한 뒤 설치 안내를 확인하세요. <a href="./user-guide.html#install">설치 안내</a></p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="frame footer-inner">
+    <a class="identity" href="./" aria-label="독보기 홈"><img src="./media/icon.png" width="29" height="29" alt=""><span>독보기</span></a>
+    <nav aria-label="하단 메뉴"><a href="#demo">사용 영상</a><a href="./user-guide.html">사용 가이드</a><a href="#downloads">다운로드</a><a href="https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.3.5">GitHub 릴리스 ↗</a></nav>
+  </div>
+</footer>
 </body>
 </html>
