@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="DocBogi 1.3.3 사용 가이드. AI 연결부터 문서 검수, 업무대장, 캘린더와 인수인계까지 실제 화면으로 안내합니다.">
+  <meta name="description" content="DocBogi 1.3.4 사용 가이드. AI 연결부터 문서 검수, 업무대장, 캘린더와 인수인계까지 실제 화면으로 안내합니다.">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f7f4ec">
   <link rel="canonical" href="https://jungyuoo.github.io/DocBogi-downloads/user-guide.html">
@@ -305,9 +305,9 @@
   </header>
 
   <header class="intro wrap" id="top">
-    <p class="release">DocBogi v1.3.3</p>
+    <p class="release">DocBogi v1.3.4</p>
     <h1>사용 가이드</h1>
-    <p>첫 실행에서 AI를 연결하고, 업무 문서를 모아 검색하고, 검수와 일정의 근거를 원문에서 확인하는 방법입니다. 본문은 v1.3.3 기준입니다. 화면 예시는 v1.1.6, v1.1.8, v1.1.9에서 촬영했습니다.</p>
+    <p>첫 실행에서 AI를 연결하고, 업무 문서를 모아 검색하고, 검수와 일정의 근거를 원문에서 확인하는 방법입니다. 본문은 v1.3.4 기준입니다. 화면 예시는 v1.1.6, v1.1.8, v1.1.9에서 촬영했습니다.</p>
   </header>
   <div class="layout wrap">
     <aside class="sidebar" aria-label="가이드 탐색">
@@ -435,6 +435,7 @@
           <li><strong>전체 문서</strong>에서 <strong>문서 추가</strong>를 누르거나 파일을 끌어 놓습니다. 원하는 폴더를 먼저 열면 그곳으로 가져올 수 있습니다.</li>
           <li>상단 <strong>파일명, 폴더, 본문 검색</strong>에 기억나는 단어를 입력합니다. Windows에서는 <kbd>Ctrl</kbd>+<kbd>K</kbd>, macOS에서는 <kbd>⌘</kbd>+<kbd>K</kbd>로 검색창에 이동합니다.</li>
           <li><strong>문서 형식</strong>, <strong>업무 상태 조건</strong> 또는 태그를 고르면 결과가 좁혀집니다. 선택 목록은 <kbd>Enter</kbd>로 열고 방향키와 <kbd>Enter</kbd>로 항목을 고릅니다.</li>
+          <li>정확한 일치를 먼저 표시합니다. 일부 한글 단어가 추출 과정에서 공백이나 줄바꿈으로 나뉘면, 공백을 보완해 찾은 결과에 <strong>공백 보완</strong>을 표시합니다.</li>
           <li>결과 행을 한 번 선택해 오른쪽 <strong>문서 내 검색 결과</strong>에서 일치한 문구와 출처를 확인합니다. <strong>PDF …페이지 열기</strong>를 누르면 작업실이 해당 페이지를 열고, 위치를 확인할 수 있으면 일치 영역도 표시합니다.</li>
           <li>문서를 더블클릭하거나 <strong>원본 열기</strong>를 누르면 보관함 사본을 기본 앱에서 엽니다.</li>
         </ol>
@@ -448,7 +449,9 @@
           </figure>
         </div>
         <h3>스캔 PDF 검색 진행 확인</h3>
-        <p>스캔 PDF와 이미지가 섞인 PDF의 글자는 인터넷이나 AI 연결 없이 이 PC에서 인식합니다. OCR 검색은 100MiB 이하 PDF의 처음 600쪽까지 지원합니다. <strong>문서 내 검색 결과</strong>에서 처리 범위나 재시도 상태를 확인하세요. 완료한 페이지는 바로 검색할 수 있고 앱을 다시 열면 남은 페이지부터 이어집니다. 일시적인 오류는 자동으로 다시 시도합니다. 계속 실패하면 <strong>본문 다시 추출</strong>을 선택해 이어서 처리하세요.</p>
+        <p>스캔 PDF와 이미지가 섞인 PDF의 글자는 인터넷이나 AI 연결 없이 이 PC에서 인식합니다. OCR 검색은 100MiB 이하 PDF의 처음 600쪽까지 지원합니다. 완료한 페이지는 바로 검색할 수 있고 앱을 다시 열면 남은 페이지부터 이어집니다. 실패한 구간은 페이지 단위로 다시 시도하고, 필요하면 페이지를 여러 영역으로 나눠 인식합니다. <strong>정보</strong> 또는 <strong>문서 내 검색 결과</strong>에서 처리 범위와 실패 위치를 확인하고, 실패한 페이지를 다시 처리하려면 <strong>본문 다시 확인</strong>을 누릅니다.</p>
+        <h3>이미지가 많은 PPTX 검색</h3>
+        <p>PPTX에 내장된 이미지 중 최대 250개를 시각 자료로 처리합니다. 이미지가 한도를 넘거나 일부 이미지 처리가 실패한 경우에도 추출된 슬라이드 본문은 검색할 수 있습니다.</p>
         <h3>보관함에서 직접 바꾼 파일</h3>
         <p>DocBogi는 실행 중에 관리 중인 보관함과 그 하위 폴더에서 지원 파일의 추가·이동·이름 변경·수정을 감지합니다. 가져오기 전 위치의 원본은 그대로 남으며 보관함 밖에서 원본을 수정해도 보관함 사본은 그대로입니다. 파일을 보관함 밖으로 옮기면 검색 결과에서 제외되고 문서 기록과 즐겨찾기는 남습니다.</p>
         <h3>가져왔는데 문서를 찾기 어려울 때</h3>
@@ -840,7 +843,7 @@
 
       <section class="chapter" id="install" aria-labelledby="install-heading" data-topic data-keywords="Windows x64 macOS DMG EXE 설치 SmartScreen Gatekeeper 알림 영역 트레이 종료 업데이트 애플 실리콘 Intel">
         <h2 id="install-heading" tabindex="-1">설치와 종료</h2>
-        <p class="lead">공식 다운로드 페이지에서 내 기기에 맞는 DocBogi v1.3.3 설치 파일을 받습니다. v1.2.0 사용자는 이 파일로 먼저 직접 업그레이드합니다.</p>
+        <p class="lead">공식 다운로드 페이지에서 내 기기에 맞는 DocBogi v1.3.4 설치 파일을 받습니다. v1.2.0 사용자는 이 파일로 먼저 직접 업그레이드합니다.</p>
         <h3>Windows x64</h3>
         <ol>
           <li>공식 다운로드 페이지에서 Windows x64 EXE를 받아 설치 마법사를 진행합니다. 바탕화면에 아이콘을 두려면 설치 중 표시되는 바로가기 옵션을 선택합니다.</li>
@@ -857,7 +860,7 @@
         <p>새 공식 버전은 화면 가운데 <strong>새 버전 알림</strong>으로 표시됩니다. 다른 대화 상자에서 작업 중이면 닫은 뒤 표시됩니다. 변경 내용의 첫 문단이 표시되며, 표시할 문단이 없으면 릴리스 노트를 안내합니다. 전체 내용은 <strong>릴리스 노트</strong>에서 확인하고, 설치 파일은 <strong>공식 다운로드</strong>에서 받습니다. 닫기, <kbd>Esc</kbd>, <strong>나중에</strong>를 누르면 이 버전의 자동 알림을 닫습니다.</p>
         <p><strong>설정 → 프로그램 업데이트 → 업데이트 확인</strong>을 누르면 설치된 버전과 공식 배포 버전을 비교합니다. 자동 알림에서 <strong>나중에</strong>를 누른 버전도 확인할 수 있습니다. 연결이나 배포 정보에 문제가 있으면 상태 메시지를 읽고 다시 시도하세요.</p>
         <p>v1.3.0부터 인터넷에 연결돼 새 버전이 확인되면 문서함 상단에 알림이 표시됩니다. <strong>릴리스 노트</strong>에서 변경 내용을 읽고, 설치하려면 <strong>공식 다운로드</strong>를 눌러 파일을 받은 뒤 직접 설치하세요. <strong>나중에</strong>를 누르면 해당 버전과 빌드의 알림을 닫습니다.</p>
-        <p class="note">설치 파일과 SHA-256은 공식 릴리스에서 비교할 수 있습니다. <a href="https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.3.3">v1.3.3 릴리스와 SHA-256</a></p>
+        <p class="note">설치 파일과 SHA-256은 공식 릴리스에서 비교할 수 있습니다. <a href="https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.3.4">v1.3.4 릴리스와 SHA-256</a></p>
       </section>
 
       <section class="chapter" id="formats" aria-labelledby="formats-heading" data-topic data-keywords="지원 확장자 제한 128MiB 100MiB 600쪽 그림 OCR HWP 5 엑셀 파워포인트 워드 PDF">
@@ -900,7 +903,7 @@
     </main>
   </div>
   <footer class="footer wrap">
-    <p>DocBogi v1.3.3 사용 가이드</p>
+    <p>DocBogi v1.3.4 사용 가이드</p>
     <a href="#top">가이드 처음으로 ↑</a>
   </footer>
 
