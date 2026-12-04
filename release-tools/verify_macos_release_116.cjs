@@ -46,13 +46,50 @@ async function verifyCalendarEditor(page, calendar, editor) {
     "The editor should occupy the right edge of the calendar workspace");
 }
 
-async function verifyProfileCheckboxes(page) {
+function usesClaudeCode(version) {
+  const release = /^(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$/.exec(version);
+  assert(release, "The app snapshot should report its semantic version");
+  const [major, minor, patch] = release.slice(1, 4).map(Number);
+  return major > 1 || (major === 1 && (minor > 3 || (minor === 3 && patch >= 5)));
+}
+
+async function verifyClaudeCode(page, settings) {
+  const card = settings.getByRole("article").filter({
+    has: page.getByRole("heading", { name: "Claude Code", exact: true }),
+  });
+  await card.getByText("Console 브라우저 로그인 · API 과금", { exact: true }).waitFor({ state: "visible" });
+  await card.getByRole("button", { name: "브라우저 연결", exact: true }).click();
+  const connection = settings.getByRole("region", { name: "Claude Code 로그인 관리", exact: true });
+  await connection.getByRole("status").filter({
+    hasText: /공식 Claude Code CLI를 설치한 뒤 다시 확인해 주세요|브라우저에서 Claude Console 계정에 로그인해 주세요/,
+  }).waitFor({ state: "visible" });
+
+  const { phase } = await bridge(page, "claudeCliState");
+  assert(["missing", "signedOut"].includes(phase), "Claude Code must not sign in automatically");
+  const login = connection.getByRole("button", { name: "브라우저로 로그인", exact: true });
+  await login.waitFor({ state: "visible" });
+  if (phase === "missing") {
+    assert.equal(await login.isEnabled(), false, "Console login must be disabled when the official CLI is missing");
+    await connection.getByRole("button", { name: "공식 설치 안내", exact: true }).waitFor({ state: "visible" });
+  } else {
+    await login.and(page.locator(":enabled")).waitFor({ state: "visible" });
+  }
+  assert.equal(await settings.locator(".profile-form").isVisible(), false,
+    "A fresh Console connection should not ask the user to paste an API key");
+  await connection.getByRole("button", { name: "Claude Code 관리 접기", exact: true }).click();
+  await connection.waitFor({ state: "hidden" });
+  console.log("[mac-smoke] passed Claude Code Console connection setup (" + phase + ")");
+}
+
+async function verifyProfileCheckboxes(page, claudeCode) {
   await page.getByRole("button", { name: "내 문서로", exact: true }).click();
   await page.getByRole("button", { name: "설정", exact: true }).click();
   const settings = page.getByRole("dialog", { name: "설정", exact: true });
   const form = settings.locator(".profile-form");
 
-  for (const provider of ["Claude API", "사용자 지정 LLM"]) {
+  if (claudeCode) await verifyClaudeCode(page, settings);
+  const providers = claudeCode ? ["사용자 지정 LLM"] : ["Claude API", "사용자 지정 LLM"];
+  for (const provider of providers) {
     const card = settings.getByRole("article").filter({
       has: page.getByRole("heading", { name: provider, exact: true }),
     });
@@ -186,7 +223,15 @@ async function verifyLedgerFilename(app, page, scenario) {
 
 async function verifyFresh(app, page, scenario) {
   await verifyPdf(app, page, scenario);
-  await verifyProfileCheckboxes(page);
+  const { version } = await bridge(page, "snapshot");
+  const claudeCode = usesClaudeCode(version);
+  if (claudeCode) {
+    const handoff = page.getByRole("button", { name: "Claude Code로 열기", exact: true });
+    await handoff.waitFor({ state: "visible" });
+    assert(await handoff.isEnabled(), "The current PDF should offer the Claude Code terminal handoff");
+    console.log("[mac-smoke] passed Claude Code document handoff availability");
+  }
+  await verifyProfileCheckboxes(page, claudeCode);
   await verifyLedgerFilename(app, page, scenario);
 }
 
