@@ -226,7 +226,11 @@ async function seedBaseline(app, page, scratch, scenario) {
   await bridge(page, "setFavorite", "document", document.id, true);
   await waitForBridgeState("Baseline spaced literal is indexed", 45000, async () =>
     (await bridge(page, "searchDocuments", "계약만 료일")).includes(spaced.id));
-  assert(!(await bridge(page, "searchDocuments", spacingQuery)).includes(spaced.id));
+  await waitForBridgeState("Baseline spacing search is indexed", 45000, async () =>
+    (await bridge(page, "searchLibraryDocuments", spacingQuery)).spacing.includes(spaced.id));
+  const baselineSearch = await bridge(page, "searchLibraryDocuments", spacingQuery);
+  assert(baselineSearch.spacing.includes(spaced.id), "The unchanged fixture should match via spacing search before migration");
+  assert(!baselineSearch.exact.includes(spaced.id), "The unchanged fixture should not match the unspaced literal exactly");
   await waitForBridgeState("Baseline native text indexed for " + document.name, 45000, async () =>
     (await bridge(page, "searchDocuments", "NATIVE CONTROL")).includes(document.id));
   const indexed = await waitForOcr(page, document);
