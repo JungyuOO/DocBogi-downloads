@@ -69,9 +69,10 @@ def package_metadata(directory, version):
     return package, metadata
 
 
-def verified_dist(directory, digest):
+def verified_dist(directory, digest, *, extra_dist_files=()):
     files = safe_tree(directory)
-    require(COMPILED_ENTRY_POINTS.issubset(files), "Required compiled entries are missing")
+    required = COMPILED_ENTRY_POINTS.union(extra_dist_files)
+    require(required.issubset(files), "Required compiled entries are missing")
     require(tree_hash(files) == digest, "Compiled dist differs from the approved donor tree")
     return files
 

@@ -36,10 +36,10 @@ def checked_bundle_info(bundle, suffix, identifier, version):
     return plist, raw, info
 
 
-def replace_resources(app, donor, digest, *, base_version=BASE_VERSION, target_version=TARGET_VERSION):
+def replace_resources(app, donor, digest, *, base_version=BASE_VERSION, target_version=TARGET_VERSION, extra_dist_files=()):
     _, donor_metadata = package_metadata(donor, target_version)
     require(donor_metadata.get("productName") == NAME, "Unexpected Windows donor product name")
-    verified_dist(donor / "dist", digest)
+    verified_dist(donor / "dist", digest, extra_dist_files=extra_dist_files)
     notices = verify_licenses(donor / "third-party-licenses")
 
     resources = require_tree(app / "Contents" / "Resources" / "app")
@@ -54,7 +54,7 @@ def replace_resources(app, donor, digest, *, base_version=BASE_VERSION, target_v
     return notices
 
 
-def verify_bundle(app, digest, *, target_version=TARGET_VERSION):
+def verify_bundle(app, digest, *, target_version=TARGET_VERSION, extra_dist_files=()):
     framework = require_tree(app / "Contents" / "Frameworks" / "Electron Framework.framework")
     framework_binary = (framework / "Electron Framework").resolve(strict=True)
     require(framework_binary.is_relative_to(framework / "Versions"), "Electron Framework binary escaped its bundle")
@@ -70,13 +70,13 @@ def verify_bundle(app, digest, *, target_version=TARGET_VERSION):
     resources = require_tree(app / "Contents" / "Resources" / "app")
     _, metadata = package_metadata(resources, target_version)
     require(metadata.get("productName") == NAME, "Unexpected staged product name")
-    files = verified_dist(resources / "dist", digest)
+    files = verified_dist(resources / "dist", digest, extra_dist_files=extra_dist_files)
     notices = verify_licenses(resources / "third-party-licenses")
     print(f"Verified {len(files)} approved compiled files and a signed Universal app ({digest}).", flush=True)
     return notices
 
 
-def main(*, base_version=BASE_VERSION, target_version=TARGET_VERSION):
+def main(*, base_version=BASE_VERSION, target_version=TARGET_VERSION, extra_dist_files=()):
     parser = argparse.ArgumentParser(description=f"Stage and verify the Universal DocBogi {target_version} installer payload.")
     parser.add_argument("mode", choices=("stage", "verify"))
     parser.add_argument("--app", type=Path, required=True)
@@ -91,7 +91,7 @@ def main(*, base_version=BASE_VERSION, target_version=TARGET_VERSION):
     app = require_tree(args.app)
     if args.mode == "verify":
         require(app == work / "final-mounted" / (NAME + ".app"), "Application is outside the mounted installer")
-        verify_bundle(app, args.expected_dist, target_version=target_version)
+        verify_bundle(app, args.expected_dist, target_version=target_version, extra_dist_files=extra_dist_files)
         return
 
     require(app == work / "volume" / (NAME + ".app"), "Application is outside the staging volume")
@@ -101,7 +101,10 @@ def main(*, base_version=BASE_VERSION, target_version=TARGET_VERSION):
     for bundle, suffix, identifier in bundle_entries(app, NAME):
         checked_bundle_info(bundle, suffix, identifier, base_version)
     payload = approved_compilation(args.archiver, donor, work)
-    expected_notices = replace_resources(app, payload, args.expected_dist, base_version=base_version, target_version=target_version)
+    expected_notices = replace_resources(
+        app, payload, args.expected_dist, base_version=base_version, target_version=target_version,
+        extra_dist_files=extra_dist_files,
+    )
 
     for bundle, suffix, identifier in bundle_entries(app, NAME):
         plist, raw, info = checked_bundle_info(bundle, suffix, identifier, base_version)
@@ -112,7 +115,7 @@ def main(*, base_version=BASE_VERSION, target_version=TARGET_VERSION):
         plist.write_bytes(plistlib.dumps(info, fmt=fmt, sort_keys=False))
         resign(bundle)
 
-    require(verify_bundle(app, args.expected_dist, target_version=target_version) == expected_notices, "Bundled notices changed while staging")
+    require(verify_bundle(app, args.expected_dist, target_version=target_version, extra_dist_files=extra_dist_files) == expected_notices, "Bundled notices changed while staging")
     create_fixtures(work / "fixtures")
 
 
