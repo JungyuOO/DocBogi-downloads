@@ -16,8 +16,10 @@ PDF, Word, PowerPoint, Excel, 한글 문서를 내 PC의 보관함에 모아 파
 
 | 운영체제 | 설치 파일 | 설치 방법 |
 | --- | --- | --- |
-| Windows x64 | [EXE 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.3.5/DocBogi-Setup-1.3.5-x64.exe) | EXE를 열고 설치 마법사를 진행합니다. |
-| macOS · Apple Silicon 및 Intel | [공용 DMG 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.3.5/DocBogi-1.3.5-mac-universal.dmg) | DMG를 열어 앱을 **응용 프로그램**으로 옮겨 실행합니다. |
+| Windows x64 | [EXE 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.3.6/DocBogi-Setup-1.3.6-x64.exe) | EXE를 열고 설치 마법사를 진행합니다. |
+| macOS · Apple Silicon 및 Intel | [공용 DMG 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.3.6/DocBogi-1.3.6-mac-universal.dmg) | DMG를 열어 앱을 **응용 프로그램**으로 옮겨 실행합니다. |
+
+**v1.3.6.** **설정 → 화면 테마**에서 라이트, 다크, 시스템 설정 따르기를 고를 수 있습니다. 기본값은 시스템 설정을 따르며 선택한 모드는 앱을 다시 열 때도 적용됩니다. [화면 테마 사용 가이드](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#appearance)
 
 **v1.3.5.** Claude Code를 공식 CLI의 Console 브라우저 로그인으로 연결해 요약과 검수에 사용할 수 있습니다. 작업실에서 현재 원문의 임시 사본을 별도 Claude Code 터미널로 열 수도 있습니다. [AI 연결 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#ai-connection)
 
@@ -27,7 +29,7 @@ PDF, Word, PowerPoint, Excel, 한글 문서를 내 PC의 보관함에 모아 파
 
 v1.2.0 사용자는 위 설치 파일로 먼저 직접 업그레이드하세요. v1.3.0부터 새 버전 알림에서 **공식 다운로드**를 눌러 설치 파일을 직접 받을 수 있습니다.
 
-배포 파일의 SHA-256은 릴리스에 있습니다. 첫 실행 때 Windows SmartScreen이나 macOS Gatekeeper가 표시되면 사용 가이드의 설치 항목을 확인하세요. [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.3.5) · [설치 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#install)
+배포 파일의 SHA-256은 릴리스에 있습니다. 첫 실행 때 Windows SmartScreen이나 macOS Gatekeeper가 표시되면 사용 가이드의 설치 항목을 확인하세요. [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.3.6) · [설치 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#install)
 
 ## 메뉴 찾기
 
