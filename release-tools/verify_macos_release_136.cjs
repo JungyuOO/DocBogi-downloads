@@ -329,10 +329,38 @@ async function verifyMigrated(page, fixture, app, restarted) {
   console.log("[mac-smoke] passed nested 1.3.5 migration, preserved OCR indexing and original spacing highlight");
 }
 
+async function verifyMonthlyCalendar(page) {
+  const series = await bridge(page, "calendarSave", {
+    title: "매월 말일 설치 검증",
+    notes: "",
+    date: "2028-01-31",
+    endDate: "2028-02-02",
+    time: "09:30",
+    endTime: "16:00",
+    repeat: "monthly",
+    documentId: null,
+    reminderEnabled: false,
+    reminderDaysBefore: 0,
+    reminderTime: null,
+  });
+  assert.deepEqual(series.documentIds, []);
+  const calendar = await bridge(page, "calendarView", { start: "2028-02-03", end: "2028-03-31" });
+  assert.deepEqual(calendar.events.filter(event => event.id === series.id).map(event => [event.date, event.endDate, event.time, event.endTime]), [
+    ["2028-02-29", "2028-03-02", "09:30", "16:00"],
+    ["2028-03-31", "2028-04-02", "09:30", "16:00"],
+  ]);
+  assert.equal((await bridge(page, "calendarEvent", series.id)).date, "2028-01-31");
+  await bridge(page, "calendarDelete", { id: series.id, revision: series.revision });
+  const afterDelete = await bridge(page, "calendarView", { start: "2028-02-03", end: "2028-03-31" });
+  assert(!afterDelete.events.some(event => event.id === series.id));
+  console.log("[mac-smoke] passed standalone monthly calendar creation, month-end and deletion");
+}
+
 async function verifyFresh(app, page, scenario) {
   await waitForBridgeState("fresh install official check", 12000, async () => (await releaseUsage(app)).requests.length === 1);
   assert.equal(await noticeDialog(page).count(), 0);
   await verifyExistingFresh(app, page, scenario, verifyRepackPdfAnnotations);
+  await verifyMonthlyCalendar(page);
 
   const calendar = await openCalendar(page);
   const addEvent = calendar.getByRole("button", { name: "일정 추가", exact: true });
