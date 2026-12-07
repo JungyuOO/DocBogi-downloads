@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { runVerification } = require("./verify_macos_candidate_114.cjs");
+const { bridge, runVerification } = require("./verify_macos_candidate_114.cjs");
 const { seedBaseline, verifyMigrated } = require("./verify_macos_release_115.cjs");
 const { openCalendar, verifyCalendarEditor } = require("./verify_macos_release_116.cjs");
 const { verifyFresh: verifyRelease117 } = require("./verify_macos_release_117.cjs");
@@ -7,6 +7,9 @@ const { verifyFresh: verifyRelease117 } = require("./verify_macos_release_117.cj
 const baseVersion = "1.1.7";
 
 async function verifyExplorerActions(page) {
+  const { version } = await bridge(page, "snapshot");
+  const [major, minor, patch] = version.split(".").map(Number);
+  const allowsCalendar = major > 1 || (major === 1 && (minor > 3 || (minor === 3 && patch >= 6)));
   const navigation = page.getByRole("navigation", { name: "문서함", exact: true });
   await navigation.getByRole("button", { name: /^전체 문서(?:\s|$)/ }).click();
   const library = page.getByRole("table", { name: "문서 목록", exact: true });
@@ -21,8 +24,9 @@ async function verifyExplorerActions(page) {
     const workbench = actions.getByRole("button", { name: "작업실에서 열기", exact: true });
     assert.equal(await details.getByRole("button", { name: "원본 열기", exact: true }).count(), 1);
     assert.equal(await details.getByRole("button", { name: "보관함 문서 열기", exact: true }).count(), 0);
-    assert.equal(await actions.getByRole("button", { name: "캘린더에 추가", exact: true }).count(), 0,
-      "An offline document without a saved analysis must not offer the analysis-based calendar action");
+    const calendar = actions.getByRole("button", { name: "캘린더에 추가", exact: true });
+    assert.equal(await calendar.count(), allowsCalendar ? 1 : 0, "Offline calendar availability should match the installed version");
+    if (allowsCalendar) assert(await calendar.isEnabled(), "An offline document can be linked to a manually dated event");
     assert.equal(await actions.getByRole("button", { name: "이름 변경", exact: true }).isEnabled(), true);
     assert.equal(await actions.getByRole("button", { name: "이동", exact: true }).isEnabled(), true);
     assert.equal(await original.isEnabled(), true);
