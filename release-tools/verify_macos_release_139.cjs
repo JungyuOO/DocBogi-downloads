@@ -396,8 +396,17 @@ async function verifyLedgerAmountDisplay(page) {
 async function verifyLibraryControls(app, page, mixed) {
   const button = (scope, name) => scope.getByRole("button", { name, exact: typeof name === "string" });
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1280, 800));
+  const reloadLibrary = async () => {
+    await page.reload({ waitUntil: "domcontentloaded" });
+    const menu = button(page, "문서함 메뉴 열기");
+    if (await menu.isVisible()) await menu.click();
+    await page.getByRole("navigation", { name: "문서함", exact: true }).waitFor({ state: "visible" });
+    await showLibrary(page);
+  };
+  await setReleaseCase(app, "current");
   const projectName = "검증 보고서와 운영 인수인계를 위한 길고 상세한 프로젝트 이름";
   await bridge(page, "saveProject", { name: projectName, description: "합성 프로젝트 설명", color: "green" });
+  await reloadLibrary();
   const projectRow = page.locator(".project-navigation .library-sidebar-row").filter({ hasText: projectName });
   const project = projectRow.locator(".nav-item");
   await project.hover();
@@ -420,6 +429,7 @@ async function verifyLibraryControls(app, page, mixed) {
   const { folders } = await bridge(page, "snapshot");
   const parentId = folders.find(folder => folder.name === parent).id;
   for (const name of ["하위 기준", "하위 이웃"]) await bridge(page, "createFolder", parentId, name, "");
+  await reloadLibrary();
   await button(page, "보관함 최상위 폴더 열기").click();
   const foldersView = page.locator('.folder-grid[aria-label="하위 폴더"]');
   await button(foldersView, parent + " 폴더 열기").click();
@@ -477,6 +487,7 @@ async function verifyLibraryControls(app, page, mixed) {
   await parentTrigger.getByText(pathLabel, { exact: true }).waitFor();
   await button(create, "닫기").click();
   await create.waitFor({ state: "hidden" });
+  await showLibrary(page);
   console.log("[mac-smoke] passed document filename and indexed body search and folder path search");
 }
 
