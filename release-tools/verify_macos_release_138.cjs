@@ -376,7 +376,7 @@ async function verifyLedgerAmountDisplay(page) {
   await ledgerButton.click();
   const ledger = page.getByRole("dialog", { name: "업무대장", exact: true });
   const documentButton = ledger.getByRole("button", { name: record.documentName, exact: true });
-  const tableRow = ledger.getByRole("row").filter({ has: documentButton });
+  const tableRow = documentButton.locator("xpath=ancestor::tr");
   await tableRow.getByRole("cell").filter({ hasText: formatted }).waitFor({ state: "visible" });
   await documentButton.click();
   const details = ledger.locator(".ledger-cell").filter({ hasText: "계약 금액" });
