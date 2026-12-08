@@ -10,6 +10,7 @@ const { verifyRepackPdfAnnotations } = require("./verify_macos_release_120.cjs")
 const baseVersion = "1.3.7";
 const targetVersion = "1.3.8";
 const announcementVersion = "1.3.9";
+const targetBuildNumber = process.env.DOCBOGI_MAC_RELEASE_DRAFT_TAG === "v1.3.8-repack-staging" ? 2 : 1;
 const release = { version: announcementVersion, buildNumber: 1 };
 const summary = "새 버전 알림에서 공식 릴리스 노트의 변경 내용을 바로 읽을 수 있습니다.";
 const notice = { ...release, summary };
@@ -32,10 +33,11 @@ const response = {
   ].join("\n"),
   assets: [{ name, state: "uploaded", browser_download_url: download }],
 };
-const releaseFor = version => {
+const releaseFor = (version, buildNumber = 1) => {
   const installer = `DocBogi-${version}-mac-universal.dmg`;
   return {
     ...response, tag_name: `v${version}`,
+    body: response.body.replace("docbogi-build-number: 1", "docbogi-build-number: " + buildNumber),
     assets: [{ name: installer, state: "uploaded", browser_download_url: `${releaseBase}/download/v${version}/${installer}` }],
   };
 };
@@ -73,8 +75,8 @@ async function configureApplication(app, { version }) {
     shell.openExternal = async url => { usage.opened.push(url); };
   }, {
     apiUrl,
-    defaultResponse: version === targetVersion ? response : releaseFor(targetVersion),
-    currentResponse: releaseFor(version),
+    defaultResponse: version === targetVersion ? response : releaseFor(targetVersion, targetBuildNumber),
+    currentResponse: releaseFor(version, version === targetVersion ? targetBuildNumber : 1),
     legacy: version === baseVersion,
   });
 }
@@ -241,7 +243,7 @@ async function seedBaseline(app, page, scratch, scenario) {
   assert.equal(await noticeDialog(page).count(), 0);
 
   await setReleaseCase(app, "default");
-  const baselineNotice = { version: targetVersion, buildNumber: 1 };
+  const baselineNotice = { version: targetVersion, buildNumber: targetBuildNumber };
   assert.deepEqual(await bridge(page, "officialReleaseCheck"), { state: "available", release: baselineNotice });
   const modal = noticeDialog(page);
   await modal.waitFor({ state: "visible" });
@@ -358,11 +360,44 @@ async function verifyMonthlyCalendar(page) {
   console.log("[mac-smoke] passed standalone monthly calendar creation, month-end and deletion");
 }
 
+async function verifyLedgerAmountDisplay(page) {
+  const entries = await bridge(page, "ledgerRows", "maintenance-contracts", 0);
+  const record = entries.rows.find(row => row.documentName.startsWith("유지보수계약서_LongMaintenance"));
+  assert(record, "The installed ledger fixture must be available");
+  const amount = "-9007199254740993.20";
+  const formatted = "-9,007,199,254,740,993.20";
+  await bridge(page, "ledgerSaveEntry", {
+    rowId: record.id, columnId: "amount", revision: record.revision,
+    change: { mode: "confirmed", value: amount },
+  });
+  assert.equal((await bridge(page, "ledgerRow", record.id)).entries.amount.value, amount);
+  const ledgerButton = page.getByRole("button", { name: "업무대장", exact: true });
+  if (!await ledgerButton.isVisible()) await page.getByRole("button", { name: "업무 도구", exact: true }).click();
+  await ledgerButton.click();
+  const ledger = page.getByRole("dialog", { name: "업무대장", exact: true });
+  const documentButton = ledger.getByRole("button", { name: record.documentName, exact: true });
+  const tableRow = ledger.getByRole("row").filter({ has: documentButton });
+  await tableRow.getByRole("cell").filter({ hasText: formatted }).waitFor({ state: "visible" });
+  await documentButton.click();
+  const details = ledger.locator(".ledger-cell").filter({ hasText: "계약 금액" });
+  const editor = details.getByRole("textbox", { name: "값 입력", exact: true });
+  assert.equal(await editor.inputValue(), amount);
+  await details.getByText("확정값 · " + formatted, { exact: true }).waitFor({ state: "visible" });
+  await editor.fill("12000000.40");
+  await details.getByText("표시 미리보기 · 12,000,000.40", { exact: true }).waitFor({ state: "visible" });
+  assert.equal(await editor.inputValue(), "12000000.40");
+  assert.equal((await bridge(page, "ledgerRow", record.id)).entries.amount.value, amount);
+  await ledger.getByRole("button", { name: "닫기", exact: true }).click();
+  await ledger.waitFor({ state: "hidden" });
+  console.log("[mac-smoke] passed exact ledger amount display, raw editing and preview");
+}
+
 async function verifyFresh(app, page, scenario) {
   assert.equal((await bridge(page, "snapshot")).appearanceMode, "system");
   await waitForBridgeState("fresh install official check", 12000, async () => (await releaseUsage(app)).requests.length === 1);
   assert.equal(await noticeDialog(page).count(), 0);
   await verifyExistingFresh(app, page, scenario, verifyRepackPdfAnnotations);
+  if (targetBuildNumber === 2) await verifyLedgerAmountDisplay(page);
   await verifyMonthlyCalendar(page);
 
   const calendar = await openCalendar(page);
