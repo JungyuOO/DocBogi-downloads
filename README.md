@@ -16,8 +16,10 @@ PDF, Word, PowerPoint, Excel, 한글 문서를 내 PC의 보관함에 모아 파
 
 | 운영체제 | 설치 파일 | 설치 방법 |
 | --- | --- | --- |
-| Windows x64 | [EXE 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.3.7/DocBogi-Setup-1.3.7-x64.exe) | EXE를 열고 설치 마법사를 진행합니다. |
-| macOS · Apple Silicon 및 Intel | [공용 DMG 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.3.7/DocBogi-1.3.7-mac-universal.dmg) | DMG를 열어 앱을 **응용 프로그램**으로 옮겨 실행합니다. |
+| Windows x64 | [EXE 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.3.8/DocBogi-Setup-1.3.8-x64.exe) | EXE를 열고 설치 마법사를 진행합니다. |
+| macOS · Apple Silicon 및 Intel | [공용 DMG 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.3.8/DocBogi-1.3.8-mac-universal.dmg) | DMG를 열어 앱을 **응용 프로그램**으로 옮겨 실행합니다. |
+
+**v1.3.8.** 새로 검수한 PDF에서 원문 위치가 같은 후보를 한 카드에 모아 표시합니다. 같은 위치의 다른 수정안과 본문과 다르게 읽힌 이미지 문구도 해당 카드에서 확인할 수 있습니다. [요약과 오탈자 검수 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#review)
 
 **v1.3.7.** Windows에서 독보기가 트레이에 실행 중이면 일정과 기한을 화면 오른쪽 아래 팝업으로 알립니다. 알림을 누르면 해당 일정 또는 대장이 열리고, X를 누르면 팝업이 닫힙니다. [로컬 알림 사용 가이드](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#reminders)
 
@@ -31,7 +33,7 @@ PDF, Word, PowerPoint, Excel, 한글 문서를 내 PC의 보관함에 모아 파
 
 v1.2.0 사용자는 위 설치 파일로 먼저 직접 업그레이드하세요. v1.3.0부터 새 버전 알림에서 **공식 다운로드**를 눌러 설치 파일을 직접 받을 수 있습니다.
 
-배포 파일의 SHA-256은 릴리스에 있습니다. 첫 실행 때 Windows SmartScreen이나 macOS Gatekeeper가 표시되면 사용 가이드의 설치 항목을 확인하세요. [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.3.7) · [설치 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#install)
+배포 파일의 SHA-256은 릴리스에 있습니다. 첫 실행 때 Windows SmartScreen이나 macOS Gatekeeper가 표시되면 사용 가이드의 설치 항목을 확인하세요. [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.3.8) · [설치 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#install)
 
 ## 메뉴 찾기
 
