@@ -1,0 +1,15 @@
+"""Stage and verify the Universal DocBogi 1.3.9 installer payload."""
+
+from install_macos_payload_114 import main
+
+
+if __name__ == "__main__":
+    main(
+        base_version="1.3.8",
+        target_version="1.3.9",
+        extra_dist_files=(
+            "reminder-popup-preload.cjs",
+            "reminder-popup/index.html",
+            "reminder-popup/styles.css",
+        ),
+    )
