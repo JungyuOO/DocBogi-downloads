@@ -21,6 +21,8 @@ PDF, Word, PowerPoint, Excel, 한글 문서를 내 PC의 보관함에 모아 파
 
 **v1.3.8.** 새로 검수한 PDF에서 원문 위치가 같은 후보를 한 카드에 모아 표시합니다. 같은 위치의 다른 수정안과 본문과 다르게 읽힌 이미지 문구도 해당 카드에서 확인할 수 있습니다. [요약과 오탈자 검수 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#review)
 
+v1.3.8 빌드 2는 업무대장에 표시되는 금액에 천 단위 쉼표를 추가합니다. [업무대장 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#ledger)
+
 **v1.3.7.** Windows에서 독보기가 트레이에 실행 중이면 일정과 기한을 화면 오른쪽 아래 팝업으로 알립니다. 알림을 누르면 해당 일정 또는 대장이 열리고, X를 누르면 팝업이 닫힙니다. [로컬 알림 사용 가이드](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#reminders)
 
 **v1.3.6.** **설정 → 화면 테마**에서 라이트, 다크, 시스템 설정 따르기를 고를 수 있습니다. 기본값은 시스템 설정을 따르며 선택한 모드는 앱을 다시 열 때도 적용됩니다. [화면 테마 사용 가이드](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#appearance)
