@@ -580,32 +580,70 @@ async function verifyPickerRefresh(app, page, match, other, revisionDocument) {
   } finally {
     await app.evaluate(({ ipcMain }) => {
       const channel = "docvia:searchLibraryDocuments";
+      const originalHandler = globalThis.__macOriginalSearchHandler;
+      const gate = globalThis.__macPickerSearchGate;
       ipcMain.removeHandler(channel);
-      ipcMain.handle(channel, globalThis.__macOriginalSearchHandler);
+      ipcMain.handle(channel, originalHandler);
+      for (const resolve of gate.pending.splice(0)) {
+        resolve({ ok: true, value: { exact: gate.exact, spacing: gate.spacing } });
+      }
       delete globalThis.__macOriginalSearchHandler;
       delete globalThis.__macPickerSearchGate;
     });
   }
 }
 
-async function verifySearchDetails(page, first, second) {
+async function openLibraryNavigation(page) {
+  const navigation = page.getByRole("navigation", { name: "문서함", exact: true });
+  const menu = page.getByRole("button", { name: "문서함 메뉴 열기", exact: true });
+  await navigation.or(menu).and(page.locator(":visible")).first().waitFor();
+  if (!await navigation.isVisible() && await menu.isVisible()) await menu.click();
+  await navigation.waitFor();
+}
+
+async function verifySearchDetails(page, first, second, control) {
+  const keyword = "겨울 창고";
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await openLibraryNavigation(page);
+  await showLibrary(page);
   const detail = page.locator("#docvia-details");
   const tabs = detail.getByRole("tablist", { name: "문서 상세 탭" });
   const tab = name => tabs.getByRole("tab", { name, exact: true });
   const summary = tab("요약");
   const results = tab("검색 결과");
   const panel = detail.getByRole("tabpanel");
+  const panelFor = document => panel.and(page.locator(`[data-document-id="${document.id}"]`));
   const hits = detail.getByRole("region", { name: "문서 내 검색 결과" });
-  const select = document => row(page, document).locator(".file-name strong").click();
-  const selectSummary = async () => {
+  const select = async document => {
+    await row(page, document).locator(".file-name strong").click();
+    await panelFor(document).waitFor();
+  };
+  const selectSummary = async document => {
+    await panelFor(document).waitFor();
     await summary.waitFor();
     assert.equal(await summary.getAttribute("aria-selected"), "true");
     assert.equal(await hits.count(), 0);
   };
+  const searchBoth = async () => {
+    await waitForBridgeState("Both OCR search fixtures are indexed and the control is excluded", 20000, async () => {
+      const matches = await bridge(page, "searchLibraryDocuments", keyword);
+      const matchingIds = [...matches.exact, ...matches.spacing];
+      return matchingIds.includes(first.id) && matchingIds.includes(second.id) && !matchingIds.includes(control.id);
+    });
+    // Start from the unfiltered list, then confirm the body search has settled
+    // before choosing either OCR-only match.
+    await row(page, control).waitFor();
+    await searchBox(page).fill(keyword);
+    await row(page, control).waitFor({ state: "hidden" });
+    await row(page, first).waitFor();
+    await row(page, second).waitFor();
+    await page.getByText("문서 본문을 검색하는 중입니다.", { exact: true }).waitFor({ state: "hidden" });
+    assert.equal(await searchBox(page).inputValue(), keyword);
+  };
 
-  await searchBox(page).fill("겨울 창고");
+  await searchBoth();
   await select(first);
-  await selectSummary();
+  await selectSummary(first);
   await results.waitFor();
   assert.deepEqual(await tabs.getByRole("tab").allTextContents(), ["요약", "검수", "정보", "검색 결과"]);
   await summary.press("End");
@@ -613,22 +651,21 @@ async function verifySearchDetails(page, first, second) {
   assert.equal(await results.getAttribute("aria-selected"), "true");
 
   await select(second);
-  assert.equal(await panel.getAttribute("data-document-id"), second.id);
   assert.equal(await results.getAttribute("aria-selected"), "true");
   await hits.getByRole("button", { name: "PDF 2페이지 열기", exact: true }).click();
   await page.getByRole("img", { name: "PDF 원본 페이지 2", exact: true }).waitFor();
   await page.getByTestId("pdf-search-region").waitFor({ state: "attached" });
   await page.getByRole("button", { name: "내 문서로", exact: true }).click();
+  await panelFor(second).waitFor();
   await hits.getByRole("button", { name: "PDF 2페이지 열기", exact: true }).waitFor();
 
   await page.getByRole("button", { name: "검색 지우기", exact: true }).click();
   await results.waitFor({ state: "hidden" });
-  await selectSummary();
-  await searchBox(page).fill("겨울 창고");
-  await row(page, second).waitFor();
-  if (!await panel.isVisible()) await select(second);
+  await selectSummary(second);
+  await searchBoth();
+  if (!await panelFor(second).isVisible()) await select(second);
   await results.waitFor();
-  await selectSummary();
+  await selectSummary(second);
   await searchBox(page).clear();
   console.log("[mac-smoke] passed summary default, search tab retention and PDF page overlay");
 }
@@ -647,6 +684,7 @@ async function verifyFolderCountsAndFields(app, page, directDocument, nestedDocu
   await bridge(page, "moveDocuments", [directDocument.id], parent.id);
   await bridge(page, "moveDocuments", [nestedDocument.id], child.id);
   await page.reload({ waitUntil: "domcontentloaded" });
+  await openLibraryNavigation(page);
   const tree = page.locator(".folder-tree");
   const button = (scope, name) => scope.getByRole("button", { name, exact: true });
   const count = (name, total) => button(tree, name).locator(".folder-doc-count")
@@ -803,7 +841,7 @@ async function verifyFresh(app, page, scenario) {
   assert.deepEqual(traffic, []);
   console.log("[mac-smoke] passed offline Korean OCR, original spacing highlight, page overlays, and live managed vault changes");
   await verifyPickerRefresh(app, page, doc("scan.pdf"), doc("rotate.pdf"), doc("hidden.pdf"));
-  await verifySearchDetails(page, doc("rotate.pdf"), doc("scan.pdf"));
+  await verifySearchDetails(page, doc("rotate.pdf"), doc("scan.pdf"), doc(path.basename(spacedFixture)));
   await verifyFolderCountsAndFields(app, page, doc("scan.pdf"), doc("rotate.pdf"));
 }
 
