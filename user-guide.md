@@ -4,7 +4,7 @@ DocBogi는 업무 문서를 보관하고, 검색하고, 요약과 오탈자 검�
 
 ## 설치하고 보관함 만들기
 
-배포 페이지에서 내 기기에 맞는 DocBogi v1.4.0 설치 파일을 받습니다. [DocBogi 다운로드](https://jungyuoo.github.io/DocBogi-downloads/#downloads) · [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.4.0)
+배포 페이지에서 내 기기에 맞는 DocBogi v1.4.0 빌드 2 설치 파일을 받습니다. [DocBogi 다운로드](https://jungyuoo.github.io/DocBogi-downloads/#downloads) · [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.4.0)
 
 v1.2.0 사용자는 공식 설치 파일로 먼저 직접 업그레이드합니다. v1.3.0부터 인터넷에 연결돼 새 버전이 확인되면 문서함 상단에 알림이 표시됩니다. **릴리스 노트**에서 변경 내용을 읽고, 설치하려면 **공식 다운로드**를 눌러 파일을 받은 뒤 직접 설치하세요. **나중에**를 누르면 해당 버전과 빌드의 알림을 닫습니다.
 

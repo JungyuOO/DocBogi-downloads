@@ -19,6 +19,8 @@ PDF, Word, PowerPoint, Excel, 한글 문서를 내 PC의 보관함에 모아 파
 | Windows x64 | [EXE 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.4.0/DocBogi-Setup-1.4.0-x64.exe) | EXE를 열고 설치 마법사를 진행합니다. |
 | macOS · Apple Silicon 및 Intel | [공용 DMG 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.4.0/DocBogi-1.4.0-mac-universal.dmg) | DMG를 열어 앱을 **응용 프로그램**으로 옮겨 실행합니다. |
 
+**v1.4.0 빌드 2.** 문서 설명의 검색 결과 탭에 이름 길이에 맞는 너비를 배정해 네 탭의 좌우 여백과 글자 크기를 맞췄습니다.
+
 **v1.4.0.** 문서 설명에서 요약을 먼저 표시하고, 검색 일치는 별도 탭에서 열 수 있습니다. 왼쪽 폴더마다 하위 폴더를 포함한 문서 수를 표시합니다. 폴더 만들기와 설정 창의 이름·상위 폴더·설명 입력 간격도 정리했습니다. [가져오기와 검색](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#library) · [폴더 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#organize)
 
 **v1.3.11.** 문서 본문 검색 결과가 갱신될 때 방향키로 고른 문서가 풀리던 문제를 수정했습니다. [업무대장 사용 가이드](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#ledger)
