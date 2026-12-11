@@ -601,20 +601,24 @@ async function openLibraryNavigation(page) {
   await navigation.waitFor();
 }
 
-async function verifySearchTabPadding(app, page, tabs) {
-  const browser = await app.browserWindow(page);
-  const previousSize = await browser.evaluate(window => window.getContentSize());
+async function verifySearchTabPadding(page, tabs) {
+  const { height, deviceScaleFactor } = await page.evaluate(() => ({
+    height: innerHeight,
+    deviceScaleFactor: devicePixelRatio,
+  }));
+  const session = await page.context().newCDPSession(page);
   const labels = ["요약", "검수", "정보", "검색 결과"];
   try {
     for (const width of [1440, 1250]) {
-      await browser.evaluate((window, [width, height]) => window.setContentSize(width, height), [width, previousSize[1]]);
-      await page.waitForFunction(width => innerWidth === width, width);
+      await session.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor, mobile: false });
+      await page.waitForFunction(width => innerWidth === width, width, { timeout: 5000 });
       for (const label of labels) {
         const selected = tabs.getByRole("tab", { name: label, exact: true });
         await selected.click();
         assert.equal(await selected.getAttribute("aria-selected"), "true");
-        const bounds = await tabs.evaluate(list =>
-          [...list.querySelectorAll('[role="tab"]')].map(button => {
+        const { actualWidth, bounds } = await tabs.evaluate(list => ({
+          actualWidth: innerWidth,
+          bounds: [...list.querySelectorAll('[role="tab"]')].map(button => {
             const box = button.getBoundingClientRect();
             const range = document.createRange();
             range.selectNodeContents(button);
@@ -628,8 +632,10 @@ async function verifySearchTabPadding(app, page, tabs) {
               font: [style.fontFamily, style.fontSize, style.letterSpacing],
               overflow: button.scrollWidth > button.clientWidth,
             };
-          }));
-        const context = JSON.stringify({ width, selected: label, bounds });
+          }),
+        }));
+        const context = JSON.stringify({ width, actualWidth, selected: label, bounds });
+        assert.equal(actualWidth, width, context);
         assert.deepEqual(bounds.map(tab => tab.label), labels, context);
         for (const tab of bounds) {
           assert.deepEqual(tab.font, bounds[0].font, context);
@@ -642,14 +648,20 @@ async function verifySearchTabPadding(app, page, tabs) {
       }
     }
   } finally {
-    await browser.evaluate((window, [width, height]) => window.setContentSize(width, height), previousSize);
-    await page.waitForFunction(width => innerWidth === width, previousSize[0]);
+    try {
+      await session.send("Emulation.clearDeviceMetricsOverride");
+    } finally {
+      await session.detach();
+    }
   }
+  await page.waitForFunction(() => new Promise(resolve => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)));
+  }), undefined, { timeout: 5000 });
   await tabs.getByRole("tab", { name: "요약", exact: true }).click();
   console.log("[mac-smoke] passed balanced padding for four installed search tabs");
 }
 
-async function verifySearchDetails(app, page, first, second, control) {
+async function verifySearchDetails(page, first, second, control) {
   const keyword = "겨울 창고";
   await page.reload({ waitUntil: "domcontentloaded" });
   await openLibraryNavigation(page);
@@ -694,7 +706,7 @@ async function verifySearchDetails(app, page, first, second, control) {
   await selectSummary(first);
   await results.waitFor();
   assert.deepEqual(await tabs.getByRole("tab").allTextContents(), ["요약", "검수", "정보", "검색 결과"]);
-  if (targetBuildNumber === 2) await verifySearchTabPadding(app, page, tabs);
+  if (targetBuildNumber === 2) await verifySearchTabPadding(page, tabs);
   await summary.press("End");
   await hits.locator("mark").first().waitFor();
   assert.equal(await results.getAttribute("aria-selected"), "true");
@@ -890,7 +902,7 @@ async function verifyFresh(app, page, scenario) {
   assert.deepEqual(traffic, []);
   console.log("[mac-smoke] passed offline Korean OCR, original spacing highlight, page overlays, and live managed vault changes");
   await verifyPickerRefresh(app, page, doc("scan.pdf"), doc("rotate.pdf"), doc("hidden.pdf"));
-  await verifySearchDetails(app, page, doc("rotate.pdf"), doc("scan.pdf"), doc(path.basename(spacedFixture)));
+  await verifySearchDetails(page, doc("rotate.pdf"), doc("scan.pdf"), doc(path.basename(spacedFixture)));
   await verifyFolderCountsAndFields(app, page, doc("scan.pdf"), doc("rotate.pdf"));
 }
 
