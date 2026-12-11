@@ -1,0 +1,587 @@
+const { createHash } = require("node:crypto");
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const { bridge, importDocuments, runVerification } = require("./verify_macos_candidate_114.cjs");
+const { seedBaseline: seedExistingRecords, verifyMigrated: verifyExistingRecords } = require("./verify_macos_release_115.cjs");
+const { openCalendar, verifyCalendarEditor } = require("./verify_macos_release_116.cjs");
+const { verifyFresh: verifyExistingFresh } = require("./verify_macos_release_119.cjs");
+const { verifyRepackPdfAnnotations } = require("./verify_macos_release_120.cjs");
+
+const baseVersion = "1.3.9";
+const targetVersion = "1.3.10";
+const announcementVersion = "1.3.11";
+const baseBuildNumber = 1;
+const targetBuildNumber = 1;
+const release = { version: announcementVersion, buildNumber: 1 };
+const summary = "새 버전 알림에서 공식 릴리스 노트의 변경 내용을 바로 읽을 수 있습니다.";
+const notice = { ...release, summary };
+const repository = "JungyuOO/DocBogi-downloads";
+const apiUrl = `https://api.github.com/repos/${repository}/releases/latest`;
+const releaseBase = `https://github.com/${repository}/releases`;
+const name = `DocBogi-${announcementVersion}-mac-universal.dmg`;
+const download = `${releaseBase}/download/v${announcementVersion}/${name}`;
+const notes = `${releaseBase}/tag/v${announcementVersion}`;
+const response = {
+  draft: false, prerelease: false, tag_name: `v${announcementVersion}`,
+  body: [
+    "<!-- docbogi-build-number: 1 -->",
+    "",
+    "## 이번 버전의 변경 내용",
+    "**새 버전 알림**에서 공식 릴리스 노트의 변경 내용을 바로 읽을 수 있습니다.",
+    "",
+    "## 설치 및 SHA-256",
+    "- " + name,
+  ].join("\n"),
+  assets: [{ name, state: "uploaded", browser_download_url: download }],
+};
+const releaseFor = (version, buildNumber = 1) => {
+  const installer = `DocBogi-${version}-mac-universal.dmg`;
+  return {
+    ...response, tag_name: `v${version}`,
+    body: response.body.replace("docbogi-build-number: 1", "docbogi-build-number: " + buildNumber),
+    assets: [{ name: installer, state: "uploaded", browser_download_url: `${releaseBase}/download/v${version}/${installer}` }],
+  };
+};
+const fixtures = path.join(__dirname, "fixtures-130");
+const spacedFixture = path.join(__dirname, "fixtures-134", "spaced-body.pdf");
+const spacingQuery = "계약만료일";
+const noticeDialog = page => page.getByRole("dialog", { name: "새 버전 알림", exact: true });
+const legacyNotice = page => page.getByRole("region", { name: "새 버전 알림", exact: true });
+const searchBox = page => page.getByRole("textbox", { name: "파일명·폴더·본문 검색" });
+const row = (page, document) => page.locator(`tbody tr[data-document-id="${document.id}"]`);
+const showLibrary = page => page.getByRole("navigation", { name: "문서함", exact: true })
+  .getByRole("button", { name: /^전체 문서(?:\s|$)/ }).click();
+
+async function configureApplication(app, { version }) {
+  await app.evaluate(({ app: electronApp, shell, session }, { apiUrl, defaultResponse, currentResponse, legacy }) => {
+    const fresh = electronApp.getPath("userData").split("/").at(-2) === "fresh-install";
+    const usage = { blocked: [], requests: [], opened: [], releaseCase: fresh || legacy ? "current" : "default" };
+    global.__mac1310Offline = usage;
+    global.fetch = async (request, init) => {
+      const url = typeof request === "string" ? request : request?.url ?? String(request);
+      if (url !== apiUrl) {
+        usage.blocked.push("fetch");
+        throw new Error("External fetch is disabled during native acceptance");
+      }
+      usage.requests.push({ method: init?.method, credentials: init?.credentials, redirect: init?.redirect,
+        authorized: new Headers(init?.headers).has("authorization"), body: init?.body ?? null });
+      if (usage.releaseCase === "offline") throw new TypeError("Synthetic release connection failure");
+      return Response.json(usage.releaseCase === "current" ? currentResponse : defaultResponse);
+    };
+    session.defaultSession.webRequest.onBeforeRequest((request, callback) => {
+      const allowed = /^(?:file:|data:|about:|blob:)/.test(request.url);
+      if (!allowed) usage.blocked.push("default session");
+      callback({ cancel: !allowed });
+    });
+    shell.openExternal = async url => { usage.opened.push(url); };
+  }, {
+    apiUrl,
+    defaultResponse: version === targetVersion ? response : releaseFor(targetVersion, targetBuildNumber),
+    currentResponse: releaseFor(version, version === targetVersion ? targetBuildNumber : baseBuildNumber),
+    legacy: version === baseVersion,
+  });
+}
+
+async function waitForBridgeState(label, timeout, condition) {
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) {
+    let timer;
+    try {
+      const expired = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(label + " timed out")), Math.max(0, deadline - Date.now()));
+      });
+      if (await Promise.race([condition(), expired]) === true) return;
+    } finally {
+      clearTimeout(timer);
+    }
+    const delay = Math.min(150, deadline - Date.now());
+    if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay));
+  }
+  assert.fail(label + " timed out");
+}
+
+async function waitForOcr(page, document, query = "소방") {
+  const params = { documentId: document.id, contentHash: document.hash, contentVersion: document.contentVersion, query, offset: 0 };
+  let indexed;
+  await waitForBridgeState("OCR indexed for " + document.name, 105000, async () => {
+    indexed = await bridge(page, "searchDocumentHits", params);
+    return indexed.ocr?.state === "indexed";
+  });
+  return indexed.hits;
+}
+
+async function verifySearchTarget(page, document, query, source, targetPage, verifySpacing = false) {
+  const hits = await waitForOcr(page, document, query);
+  const hit = hits.find(item => item.source === source && item.target?.page === targetPage);
+  assert.equal(hit?.target?.contentHash, document.hash);
+  if (verifySpacing) {
+    const matches = await bridge(page, "searchLibraryDocuments", query);
+    assert(!matches.exact.includes(document.id));
+    assert(matches.spacing.includes(document.id));
+    assert.equal(hit.spacingMatch, true);
+    assert.equal(hit.match, "계약만 료일");
+  }
+  if (source === "ocr") {
+    assert(hit.confidence >= .55);
+    assert(hit.target.region.width > 0 && hit.target.region.height > 0);
+  }
+  await searchBox(page).fill(query);
+  await row(page, document).locator(".file-name strong").click();
+  const results = page.getByRole("region", { name: "문서 내 검색 결과" });
+  if (verifySpacing) await results.getByText("공백 보완", { exact: false }).waitFor({ state: "visible" });
+  const button = results.getByRole("button", { name: `PDF ${targetPage}페이지 열기` }).first();
+  await button.click();
+  await page.getByRole("img", { name: `PDF 원본 페이지 ${targetPage}`, exact: true }).waitFor();
+  await page.getByTestId("pdf-search-region").waitFor({ state: "attached" });
+  await page.getByRole("button", { name: "내 문서로", exact: true }).click();
+  await searchBox(page).clear();
+}
+
+const expectedRequest = [{ method: "GET", credentials: "omit", redirect: "error", authorized: false, body: null }];
+
+async function releaseUsage(app) {
+  return app.evaluate(() => global.__mac1310Offline);
+}
+
+const setReleaseCase = (app, mode) =>
+  app.evaluate((_, value) => { global.__mac1310Offline.releaseCase = value; }, mode);
+
+async function verifyReleaseNotice(app, page, { restarted = false, fresh = false } = {}) {
+  const modal = noticeDialog(page);
+  if (!restarted) {
+    await modal.waitFor({ state: "visible" });
+    assert.equal(await legacyNotice(page).count(), 0);
+    assert.equal(await modal.evaluate(element => element.matches("dialog.modal:modal")), true);
+    await modal.getByText(`DocBogi ${announcementVersion} 새 버전`, { exact: true }).waitFor();
+    assert.deepEqual(await bridge(page, "releaseNotice"), notice);
+    await modal.getByText(summary, { exact: true }).waitFor();
+    assert.equal(await modal.getByText("빌드 1", { exact: true }).count(), 0);
+    assert.doesNotMatch(await modal.innerText(), /SHA-256|DocBogi-1\.3\.5-mac-universal\.dmg|docbogi-build-number/);
+    await modal.getByRole("button", { name: "공식 다운로드", exact: true }).click();
+    await modal.getByRole("button", { name: "릴리스 노트", exact: true }).click();
+    await assert.rejects(bridge(page, "actOnReleaseNotice", "https://example.invalid/file.dmg", release));
+    await modal.getByRole("button", { name: fresh ? "닫기" : "나중에", exact: true }).click();
+    await modal.waitFor({ state: "detached" });
+  }
+  await waitForBridgeState("automatic official release requested", 12000, async () => (await releaseUsage(app)).requests.length > 0);
+  const usage = await releaseUsage(app);
+  assert.deepEqual(usage.requests, Array.from({ length: fresh ? 2 : 1 }, () => expectedRequest[0]));
+  assert.deepEqual(usage.blocked, []);
+  assert.deepEqual(usage.opened, restarted ? [] : [download, notes]);
+  assert.equal(await bridge(page, "releaseNotice"), null);
+  assert.equal(await modal.count(), 0);
+}
+
+async function verifyManualRelease(app, page) {
+  const before = await releaseUsage(app);
+  await page.locator(".topbar-actions").getByRole("button", { name: "설정", exact: true }).click();
+  const settings = page.getByRole("dialog", { name: "설정", exact: true });
+  const section = settings.getByRole("region", { name: "프로그램 업데이트" });
+  const check = section.getByRole("button", { name: "업데이트 확인", exact: true });
+  const status = section.getByRole("status");
+  const openDownload = section.getByRole("button", { name: "공식 다운로드", exact: true });
+  const openNotes = section.getByRole("button", { name: "릴리스 노트", exact: true });
+
+  // A fresh install already ran the same manual check to raise the deferred notice.
+  await new Promise(resolve => setTimeout(resolve, 1600));
+  await setReleaseCase(app, "current");
+  await check.click();
+  await status.filter({ hasText: "설치된 버전보다 새로운 공식 배포가 없습니다." }).waitFor();
+  assert.equal(await openDownload.count(), 0);
+  await new Promise(resolve => setTimeout(resolve, 1600));
+  await setReleaseCase(app, "default");
+  await check.click();
+  await status.filter({ hasText: `새 버전 ${announcementVersion} · 빌드 1` }).waitFor();
+  assert.equal(await section.getByText(summary, { exact: true }).count(), 0);
+  await openDownload.click();
+  await openNotes.click();
+  await assert.rejects(bridge(page, "openOfficialRelease", "notes", { version: targetVersion, buildNumber: 1 }));
+  assert.equal(await bridge(page, "releaseNotice"), null);
+
+  await new Promise(resolve => setTimeout(resolve, 1600));
+  await setReleaseCase(app, "offline");
+  await check.click();
+  await status.filter({ hasText: /^공식 배포에 연결하지 못했습니다/ }).waitFor();
+  assert.equal(await openDownload.count(), 0);
+  assert.equal(await openNotes.count(), 0);
+  const usage = await releaseUsage(app);
+  assert.deepEqual(usage.requests.slice(before.requests.length), Array.from({ length: 3 }, () => expectedRequest[0]));
+  assert.deepEqual(usage.opened.slice(before.opened.length), [download, notes]);
+  assert.deepEqual(usage.blocked, []);
+  await page.keyboard.press("Escape");
+  await settings.waitFor({ state: "hidden" });
+  console.log("[mac-smoke] passed manual release check for current, dismissed newer and offline responses");
+}
+
+async function seedBaseline(app, page, scratch, scenario) {
+  const fixture = await seedExistingRecords(app, page, scratch, scenario, baseVersion);
+  await bridge(page, "createFolder", null, "이전 보관 폴더", "");
+  const parent = (await bridge(page, "snapshot")).folders.find(folder => folder.name === "이전 보관 폴더");
+  assert(parent);
+  await bridge(page, "createFolder", parent.id, "스캔", "");
+  const nested = (await bridge(page, "snapshot")).folders.find(folder => folder.parentId === parent.id);
+  assert(nested);
+  const source = path.join(scenario, "legacy-mixed.pdf");
+  await fs.copyFile(path.join(fixtures, "mixed.pdf"), source);
+  const spacedSource = path.join(scenario, "legacy-spaced-body.pdf");
+  await fs.copyFile(spacedFixture, spacedSource);
+  const [document, spaced] = await importDocuments(app, page, [source, spacedSource], nested.id);
+  await bridge(page, "setFavorite", "document", document.id, true);
+  await waitForBridgeState("Baseline spaced literal is indexed", 45000, async () =>
+    (await bridge(page, "searchDocuments", "계약만 료일")).includes(spaced.id));
+  await waitForBridgeState("Baseline spacing search is indexed", 45000, async () =>
+    (await bridge(page, "searchLibraryDocuments", spacingQuery)).spacing.includes(spaced.id));
+  const baselineSearch = await bridge(page, "searchLibraryDocuments", spacingQuery);
+  assert(baselineSearch.spacing.includes(spaced.id), "The unchanged fixture should match via spacing search before migration");
+  assert(!baselineSearch.exact.includes(spaced.id), "The unchanged fixture should not match the unspaced literal exactly");
+  await waitForBridgeState("Baseline native text indexed for " + document.name, 45000, async () =>
+    (await bridge(page, "searchDocuments", "NATIVE CONTROL")).includes(document.id));
+  const indexed = await waitForOcr(page, document);
+  assert.deepEqual(indexed.map(hit => [hit.source, hit.target?.page]), [["ocr", 2]]);
+  assert((await bridge(page, "searchDocuments", "소방")).includes(document.id));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await waitForBridgeState("baseline official release requested", 12000, async () => (await releaseUsage(app)).requests.length === 1);
+  assert.equal(await noticeDialog(page).count(), 0);
+
+  await setReleaseCase(app, "default");
+  const baselineNotice = { version: targetVersion, buildNumber: targetBuildNumber };
+  assert.deepEqual(await bridge(page, "officialReleaseCheck"), { state: "available", release: baselineNotice });
+  const modal = noticeDialog(page);
+  await modal.waitFor({ state: "visible" });
+  await modal.getByText("DocBogi " + targetVersion + " 새 버전", { exact: true }).waitFor();
+  await modal.getByText(summary, { exact: true }).waitFor();
+  assert.equal(await modal.getByText("빌드 1", { exact: true }).count(), 0);
+  assert.deepEqual(await bridge(page, "releaseNotice"), { ...baselineNotice, summary });
+  assert.equal(await legacyNotice(page).count(), 0);
+  await modal.getByRole("button", { name: "나중에", exact: true }).click();
+  await modal.waitFor({ state: "detached" });
+  await bridge(page, "setAppearanceMode", "dark");
+  assert.equal((await bridge(page, "snapshot")).appearanceMode, "dark");
+  return { ...fixture, parent, nested, document, spaced };
+}
+
+async function verifyAppearance(app, page, restarted) {
+  // Playwright applies a default color-scheme emulation in a new browser context.
+  // Clear it before observing the installed window's actual native theme.
+  await page.emulateMedia({ colorScheme: null });
+  const native = () => app.evaluate(({ nativeTheme }) => ({
+    mode: nativeTheme.themeSource,
+    dark: nativeTheme.shouldUseDarkColors,
+  }));
+  const checkEffective = async (mode) => {
+    const appearance = await native();
+    assert.equal(appearance.mode, mode);
+    const dark = mode === "system" ? appearance.dark : mode === "dark";
+    await page.waitForFunction(expected => matchMedia("(prefers-color-scheme: dark)").matches === expected, dark);
+  };
+  await checkEffective("dark");
+
+  await page.locator(".topbar-actions").getByRole("button", { name: "설정", exact: true }).click();
+  const settings = page.getByRole("dialog", { name: "설정", exact: true });
+  const selector = settings.getByRole("group", { name: "화면 테마", exact: true });
+  const option = (name) => selector.getByRole("radio", { name, exact: true });
+  assert(await option("다크").isChecked());
+  if (!restarted) {
+    const palette = () => settings.evaluate(dialog => ({
+      surface: getComputedStyle(dialog).backgroundColor,
+      text: getComputedStyle(dialog).color,
+    }));
+    const select = async (label, mode) => {
+      const radio = option(label);
+      await radio.click();
+      await radio.and(page.locator(":checked:enabled")).waitFor();
+      assert.equal((await bridge(page, "snapshot")).appearanceMode, mode);
+      await checkEffective(mode);
+      return palette();
+    };
+    const light = await select("라이트", "light");
+    const dark = await select("다크", "dark");
+    assert.notEqual(light.surface, dark.surface, "The settings surface should use the selected palette");
+    assert.notEqual(light.text, dark.text, "The settings text should use the selected palette");
+    await select("시스템 설정 따르기", "system");
+    await select("다크", "dark");
+  }
+  await settings.getByRole("button", { name: "닫기", exact: true }).click();
+  await settings.waitFor({ state: "hidden" });
+  console.log(restarted
+    ? "[mac-smoke] passed persisted dark theme after installed app restart"
+    : "[mac-smoke] passed installed light, dark and system appearance switches");
+}
+
+async function verifyMigrated(page, fixture, app, restarted) {
+  await verifyExistingRecords(page, fixture);
+  const snapshot = await bridge(page, "snapshot");
+  const document = snapshot.documents.find(item => item.id === fixture.document.id);
+  assert.equal(document?.hash, fixture.document.hash);
+  assert.equal(document.folderId, fixture.nested.id);
+  assert(snapshot.folders.some(it => it.id === fixture.nested.id && it.parentId === fixture.parent.id));
+  assert(snapshot.favorites.documents.includes(document.id));
+  assert(snapshot.jobs.every(job => job.documentId !== document.id || job.step !== "analyze"));
+  await verifyReleaseNotice(app, page, { restarted });
+  await verifyManualRelease(app, page);
+  const cached = await waitForOcr(page, document);
+  assert.deepEqual(cached.map(hit => [hit.source, hit.target?.page]), [["ocr", 2]]);
+  const spaced = snapshot.documents.find(item => item.id === fixture.spaced.id);
+  assert.equal(spaced?.hash, fixture.spaced.hash);
+  assert.equal(spaced.folderId, fixture.nested.id);
+  await waitForBridgeState("Migrated spacing search is indexed", 45000, async () =>
+    (await bridge(page, "searchLibraryDocuments", spacingQuery)).spacing.includes(spaced.id));
+  if (!restarted) {
+    await verifySearchTarget(page, document, "소방", "ocr", 2);
+    await verifySearchTarget(page, spaced, spacingQuery, "original", 2, true);
+  }
+  await verifyAppearance(app, page, restarted);
+  console.log("[mac-smoke] passed nested 1.3.7 migration, preserved OCR indexing and original spacing highlight");
+}
+
+async function verifyMonthlyCalendar(page) {
+  const series = await bridge(page, "calendarSave", {
+    title: "매월 말일 설치 검증",
+    notes: "",
+    date: "2028-01-31",
+    endDate: "2028-02-02",
+    time: "09:30",
+    endTime: "16:00",
+    repeat: "monthly",
+    documentId: null,
+    reminderEnabled: false,
+    reminderDaysBefore: 0,
+    reminderTime: null,
+  });
+  assert.deepEqual(series.documentIds, []);
+  const calendar = await bridge(page, "calendarView", { start: "2028-02-03", end: "2028-03-31" });
+  assert.deepEqual(calendar.events.filter(event => event.id === series.id).map(event => [event.date, event.endDate, event.time, event.endTime]), [
+    ["2028-02-29", "2028-03-02", "09:30", "16:00"],
+    ["2028-03-31", "2028-04-02", "09:30", "16:00"],
+  ]);
+  assert.equal((await bridge(page, "calendarEvent", series.id)).date, "2028-01-31");
+  await bridge(page, "calendarDelete", { id: series.id, revision: series.revision });
+  const afterDelete = await bridge(page, "calendarView", { start: "2028-02-03", end: "2028-03-31" });
+  assert(!afterDelete.events.some(event => event.id === series.id));
+  console.log("[mac-smoke] passed standalone monthly calendar creation, month-end and deletion");
+}
+
+async function verifyLedgerAmountDisplay(page) {
+  const entries = await bridge(page, "ledgerRows", "maintenance-contracts", 0);
+  const record = entries.rows.find(row => row.documentName.startsWith("유지보수계약서_LongMaintenance"));
+  assert(record, "The installed ledger fixture must be available");
+  const amount = "-9007199254740993.20";
+  const formatted = "-9,007,199,254,740,993.20";
+  await bridge(page, "ledgerSaveEntry", {
+    rowId: record.id, columnId: "amount", revision: record.revision,
+    change: { mode: "confirmed", value: amount },
+  });
+  assert.equal((await bridge(page, "ledgerRow", record.id)).entries.amount.value, amount);
+  const ledgerButton = page.getByRole("button", { name: "업무대장", exact: true });
+  if (!await ledgerButton.isVisible()) await page.getByRole("button", { name: "업무 도구", exact: true }).click();
+  await ledgerButton.click();
+  const ledger = page.getByRole("dialog", { name: "업무대장", exact: true });
+  const documentButton = ledger.getByRole("button", { name: record.documentName, exact: true });
+  const tableRow = documentButton.locator("xpath=ancestor::tr");
+  await tableRow.getByRole("cell").filter({ hasText: formatted }).waitFor({ state: "visible" });
+  await documentButton.click();
+  const details = ledger.locator(".ledger-cell").filter({ hasText: "계약 금액" });
+  const editor = details.getByRole("textbox", { name: "값 입력", exact: true });
+  assert.equal(await editor.inputValue(), amount);
+  await details.getByText("확정값 · " + formatted, { exact: true }).waitFor({ state: "visible" });
+  await editor.fill("12000000.40");
+  await details.getByText("표시 미리보기 · 12,000,000.40", { exact: true }).waitFor({ state: "visible" });
+  assert.equal(await editor.inputValue(), "12000000.40");
+  assert.equal((await bridge(page, "ledgerRow", record.id)).entries.amount.value, amount);
+  await ledger.getByRole("button", { name: "닫기", exact: true }).click();
+  await ledger.waitFor({ state: "hidden" });
+  console.log("[mac-smoke] passed exact ledger amount display, raw editing and preview");
+}
+
+async function verifyLibraryControls(app, page, mixed) {
+  const button = (scope, name) => scope.getByRole("button", { name, exact: typeof name === "string" });
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1280, 800));
+  const reloadLibrary = async () => {
+    await page.reload({ waitUntil: "domcontentloaded" });
+    const menu = button(page, "문서함 메뉴 열기");
+    if (await menu.isVisible()) await menu.click();
+    await page.getByRole("navigation", { name: "문서함", exact: true }).waitFor({ state: "visible" });
+    await showLibrary(page);
+  };
+  await setReleaseCase(app, "current");
+  const projectName = "검증 보고서와 운영 인수인계를 위한 길고 상세한 프로젝트 이름";
+  await bridge(page, "saveProject", { name: projectName, description: "합성 프로젝트 설명", color: "green" });
+  await reloadLibrary();
+  const projectRow = page.locator(".project-navigation .library-sidebar-row").filter({ hasText: projectName });
+  const project = projectRow.locator(".nav-item");
+  await project.hover();
+  assert.equal(await project.getAttribute("title"), projectName);
+  const geometry = await project.evaluate(element => {
+    const dot = element.querySelector(".project-color");
+    const name = element.querySelector(".project-name");
+    const { width, height } = dot.getBoundingClientRect();
+    return { width, height, round: getComputedStyle(dot).borderRadius === "50%", truncated: name.scrollWidth > name.clientWidth };
+  });
+  assert.deepEqual(geometry, { width: 8, height: 8, round: true, truncated: true });
+  await button(projectRow, projectName + " 프로젝트 편집").waitFor();
+  await project.click();
+  await page.waitForFunction(name => [...document.querySelectorAll(".project-navigation .nav-item.active")]
+    .some(item => item.getAttribute("title") === name), projectName);
+  console.log("[mac-smoke] passed project name tooltip and round color marker");
+
+  const parent = "라이브러리 선택 검증";
+  await bridge(page, "createFolder", null, parent, "");
+  const { folders } = await bridge(page, "snapshot");
+  const parentId = folders.find(folder => folder.name === parent).id;
+  for (const name of ["하위 기준", "하위 이웃"]) await bridge(page, "createFolder", parentId, name, "");
+  await reloadLibrary();
+  await button(page, "보관함 최상위 폴더 열기").click();
+  const foldersView = page.locator('.folder-grid[aria-label="하위 폴더"]');
+  await button(foldersView, parent + " 폴더 열기").click();
+  const child = name => foldersView.locator("article").filter({ has: button(page, name + " 폴더 열기") });
+  const first = child("하위 기준");
+  const second = child("하위 이웃");
+  await button(page, "목록 보기").click();
+  await first.waitFor();
+  await second.waitFor();
+  await page.waitForFunction(() => document.querySelector(".folder-list"));
+  const [listOne, listTwo] = await Promise.all([first.boundingBox(), second.boundingBox()]);
+  assert(listOne && listTwo && listOne.x === listTwo.x && listOne.width === listTwo.width &&
+    listOne.y + listOne.height <= listTwo.y, "Folder list must show one row per child");
+  await button(page, "카드 보기").click();
+  await page.waitForFunction(() => document.querySelector(".folder-grid:not(.folder-list)"));
+  const [cardOne, cardTwo] = await Promise.all([first.boundingBox(), second.boundingBox()]);
+  assert(cardOne && cardTwo && cardOne.x !== cardTwo.x && cardOne.y === cardTwo.y,
+    "Folder cards must use separate columns at the verification width");
+  await button(page, "목록 보기").click();
+  console.log("[mac-smoke] passed installed folder list and card switching");
+
+  await showLibrary(page);
+  const ledgerButton = button(page, "업무대장");
+  if (!await ledgerButton.isVisible()) await button(page, "업무 도구").click();
+  await ledgerButton.click();
+  const ledger = page.getByRole("dialog", { name: "업무대장", exact: true });
+  const trigger = ledger.getByRole("combobox", { name: "보관함 문서", exact: true });
+  await trigger.click();
+  const picker = ledger.getByRole("dialog", { name: "보관함 문서 선택", exact: true });
+  const search = picker.getByRole("combobox", { name: "보관함 문서 검색", exact: true });
+  const option = picker.getByRole("option", { name: mixed.relativePath, exact: true });
+  await search.and(page.locator(":focus")).waitFor();
+  await search.fill(mixed.name);
+  await option.waitFor();
+  const keyword = "NATIVE CONTROL";
+  assert(!mixed.relativePath.includes(keyword));
+  await search.fill(keyword);
+  await option.waitFor();
+  await search.press("ArrowDown");
+  await search.press("Enter");
+  await picker.waitFor({ state: "hidden" });
+  await trigger.getByText(mixed.relativePath, { exact: true }).waitFor();
+  await button(ledger, "닫기").click();
+  await ledger.waitFor({ state: "hidden" });
+
+  await button(page.locator(".sidebar-folders-heading"), "새 폴더").click();
+  const create = page.getByRole("dialog", { name: "새 폴더 만들기", exact: true });
+  const parentTrigger = button(create, /^상위 폴더(?:\s|$)/);
+  await parentTrigger.click();
+  const folderSearch = create.getByRole("combobox", { name: "폴더 검색", exact: true });
+  await folderSearch.and(page.locator(":focus")).waitFor();
+  await folderSearch.fill("검증 / 하위 기");
+  const pathLabel = parent + " / 하위 기준";
+  await create.getByRole("option", { name: pathLabel, exact: true }).click();
+  await parentTrigger.getByText(pathLabel, { exact: true }).waitFor();
+  await button(create, "닫기").click();
+  await create.waitFor({ state: "hidden" });
+  await showLibrary(page);
+  console.log("[mac-smoke] passed document filename and indexed body search and folder path search");
+}
+
+async function verifySheetJsTemplate(app, page, scenario) {
+  const input = path.join(scenario, "sheetjs-inert-binary-default.xlsx");
+  const fixture = path.join(__dirname, "fixtures-1310", "sheetjs-inert-binary-default.xlsx");
+  const bytes = await fs.readFile(fixture);
+  assert.equal(createHash("sha256").update(bytes).digest("hex"),
+    "5a05592139f9e26a1768d75f513cdc34fddd47f00e4fcfdfea2e77e5f5176c72");
+  await fs.writeFile(input, bytes);
+  const [document] = await importDocuments(app, page, [input]);
+  const workbook = await bridge(page, "workbenchLoad", document.id);
+  assert(workbook.canSaveCopy && workbook.paragraphs.some(item => item.editable && item.text === "계약 금액"));
+  await bridge(page, "workbenchCloseDocument", document.id);
+
+  const template = await bridge(page, "ledgerTemplateImport");
+  const sheet = template.sheets.find(item => item.name === "업무대장");
+  assert(sheet);
+  const header = await bridge(page, "ledgerTemplateInspect", { templateId: template.id, sheetId: sheet.id, headerRow: 1 });
+  assert.equal(header.headers.find(item => item.address === "B1").label, "계약 금액");
+  assert.deepEqual(await fs.readFile(input), bytes);
+  console.log("[mac-smoke] passed SheetJS XLSX workbench editing and ledger template registration");
+}
+
+async function verifyFresh(app, page, scenario) {
+  assert.equal((await bridge(page, "snapshot")).appearanceMode, "system");
+  await waitForBridgeState("fresh install official check", 12000, async () => (await releaseUsage(app)).requests.length === 1);
+  assert.equal(await noticeDialog(page).count(), 0);
+  await verifyExistingFresh(app, page, scenario, verifyRepackPdfAnnotations);
+  await verifySheetJsTemplate(app, page, scenario);
+  await verifyLedgerAmountDisplay(page);
+  await verifyMonthlyCalendar(page);
+
+  const calendar = await openCalendar(page);
+  const addEvent = calendar.getByRole("button", { name: "일정 추가", exact: true });
+  await addEvent.click();
+  const editor = page.getByRole("dialog", { name: "일정 추가", exact: true });
+  await editor.getByLabel("제목", { exact: true }).fill("입력을 보호하는 새 버전 알림 검증");
+  await setReleaseCase(app, "default");
+  assert.deepEqual(await bridge(page, "officialReleaseCheck"), { state: "available", release });
+  assert.equal(await noticeDialog(page).count(), 0);
+  assert.equal(await editor.getByLabel("제목", { exact: true }).inputValue(), "입력을 보호하는 새 버전 알림 검증");
+  await editor.getByRole("button", { name: "닫기", exact: true }).click();
+  await editor.waitFor({ state: "hidden" });
+  await verifyReleaseNotice(app, page, { fresh: true });
+  console.log("[mac-smoke] passed modal deferral behind calendar editor and title close on the calendar surface");
+
+  await showLibrary(page);
+  await verifyManualRelease(app, page);
+  const { vault } = await bridge(page, "snapshot");
+  const added = path.join(vault.root, "외부", "추가");
+  await fs.mkdir(added, { recursive: true });
+  const names = ["mixed.pdf", "scan.pdf", "hidden.pdf", "rotate.pdf"];
+  for (const file of names) await fs.copyFile(path.join(fixtures, file), path.join(added, file));
+  names.push(path.basename(spacedFixture));
+  await fs.copyFile(spacedFixture, path.join(added, path.basename(spacedFixture)));
+  await waitForBridgeState("Watched PDFs are registered", 25000, async () => {
+    const snapshot = await bridge(page, "snapshot");
+    return names.every(name => snapshot.documents.some(document => document.name === name));
+  });
+  const current = await bridge(page, "snapshot");
+  const doc = name => current.documents.find(document => document.name === name);
+  const mixed = doc("mixed.pdf");
+  await verifySearchTarget(page, mixed, "NATIVE CONTROL", "original", 2);
+  await verifySearchTarget(page, mixed, "소방", "ocr", 2);
+  await verifySearchTarget(page, doc(path.basename(spacedFixture)), spacingQuery, "original", 2, true);
+  assert.deepEqual((await waitForOcr(page, doc("scan.pdf"), "겨울 창고")).map(hit => hit.target?.page), [2, 3]);
+  assert.deepEqual((await waitForOcr(page, doc("hidden.pdf"), "MANGO")).map(hit => [hit.source, hit.target?.page]), [["original", 1], ["ocr", 2]]);
+  assert((await waitForOcr(page, doc("rotate.pdf"), "겨울 창고")).some(hit => hit.target?.region));
+
+  await verifyLibraryControls(app, page, mixed);
+  await bridge(page, "setFavorite", "document", mixed.id, true);
+  const refiled = path.join(vault.root, "moved.pdf");
+  await fs.rename(path.join(added, mixed.name), refiled);
+  await searchBox(page).fill("소방");
+  await row(page, mixed).getByText("moved.pdf", { exact: true }).waitFor();
+  assert((await bridge(page, "snapshot")).favorites.documents.includes(mixed.id));
+
+  const exported = path.join(scenario, "moved-out.pdf");
+  await fs.rename(refiled, exported);
+  await waitForBridgeState("Removed PDF no longer matches OCR search", 20000, async () =>
+    (await bridge(page, "searchDocuments", "소방")).length === 0);
+  await row(page, mixed).waitFor({ state: "detached" });
+  assert.deepEqual(await bridge(page, "searchDocuments", "소방"), []);
+  assert.deepEqual(await fs.readFile(exported), await fs.readFile(path.join(fixtures, "mixed.pdf")));
+  assert((await bridge(page, "snapshot")).documents.find(it => it.id === mixed.id)?.externalMissing);
+  await searchBox(page).clear();
+  const traffic = await app.evaluate(() => global.__mac1310Offline.blocked);
+  assert.deepEqual(traffic, []);
+  console.log("[mac-smoke] passed offline Korean OCR, original spacing highlight, page overlays, and live managed vault changes");
+}
+
+runVerification({
+  baseVersion, targetVersion, configureApplication, seedBaseline, verifyMigrated, verifyFresh,
+  openCalendar, verifyCalendarEditor, exerciseTimeout: 150000, watchdogMs: 540000,
+});
