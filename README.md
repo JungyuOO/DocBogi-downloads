@@ -16,8 +16,10 @@ PDF, Word, PowerPoint, Excel, 한글 문서를 내 PC의 보관함에 모아 파
 
 | 운영체제 | 설치 파일 | 설치 방법 |
 | --- | --- | --- |
-| Windows x64 | [EXE 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.3.11/DocBogi-Setup-1.3.11-x64.exe) | EXE를 열고 설치 마법사를 진행합니다. |
-| macOS · Apple Silicon 및 Intel | [공용 DMG 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.3.11/DocBogi-1.3.11-mac-universal.dmg) | DMG를 열어 앱을 **응용 프로그램**으로 옮겨 실행합니다. |
+| Windows x64 | [EXE 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.4.0/DocBogi-Setup-1.4.0-x64.exe) | EXE를 열고 설치 마법사를 진행합니다. |
+| macOS · Apple Silicon 및 Intel | [공용 DMG 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.4.0/DocBogi-1.4.0-mac-universal.dmg) | DMG를 열어 앱을 **응용 프로그램**으로 옮겨 실행합니다. |
+
+**v1.4.0.** 문서 설명에서 요약을 먼저 표시하고, 검색 일치는 별도 탭에서 열 수 있습니다. 왼쪽 폴더마다 하위 폴더를 포함한 문서 수를 표시합니다. 폴더 만들기와 설정 창의 이름·상위 폴더·설명 입력 간격도 정리했습니다. [가져오기와 검색](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#library) · [폴더 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#organize)
 
 **v1.3.11.** 문서 본문 검색 결과가 갱신될 때 방향키로 고른 문서가 풀리던 문제를 수정했습니다. [업무대장 사용 가이드](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#ledger)
 
@@ -31,11 +33,11 @@ PDF, Word, PowerPoint, Excel, 한글 문서를 내 PC의 보관함에 모아 파
 
 화면 가운데 **새 버전 알림**에서 변경 내용의 첫 문단을 읽을 수 있습니다. 전체 변경 내용은 **릴리스 노트**에서 확인하고, 설치 파일은 **공식 다운로드**에서 받습니다. 닫기, Esc, **나중에**를 누르면 이 버전의 자동 알림을 닫습니다. **설정 → 프로그램 업데이트 → 업데이트 확인**에서 다시 확인할 수 있습니다.
 
-스캔 PDF를 인터넷이나 AI 연결 없이 검색하고, **문서 내 검색 결과**에서 일치하는 페이지를 엽니다. 앱이 실행 중이면 관리 중인 보관함의 파일 추가, 이동, 수정에 맞춰 목록과 검색 결과를 갱신합니다.
+스캔 PDF를 인터넷이나 AI 연결 없이 검색하고, 오른쪽 **검색 결과** 탭에서 일치하는 페이지를 엽니다. 앱이 실행 중이면 관리 중인 보관함의 파일 추가, 이동, 수정에 맞춰 목록과 검색 결과를 갱신합니다.
 
 v1.2.0 사용자는 위 설치 파일로 먼저 직접 업그레이드하세요. v1.3.0부터 새 버전 알림에서 **공식 다운로드**를 눌러 설치 파일을 직접 받을 수 있습니다.
 
-배포 파일의 SHA-256은 릴리스에 있습니다. 첫 실행 때 Windows SmartScreen이나 macOS Gatekeeper가 표시되면 사용 가이드의 설치 항목을 확인하세요. [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.3.11) · [설치 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#install)
+배포 파일의 SHA-256은 릴리스에 있습니다. 첫 실행 때 Windows SmartScreen이나 macOS Gatekeeper가 표시되면 사용 가이드의 설치 항목을 확인하세요. [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.4.0) · [설치 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#install)
 
 ## 메뉴 찾기
 
