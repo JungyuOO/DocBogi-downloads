@@ -12,7 +12,7 @@ const baseVersion = "1.3.11";
 const targetVersion = "1.4.0";
 const announcementVersion = "1.4.1";
 const baseBuildNumber = 1;
-const targetBuildNumber = 1;
+const targetBuildNumber = process.env.DOCBOGI_MAC_RELEASE_DRAFT_TAG === "v1.4.0-repack-staging" ? 2 : 1;
 const release = { version: announcementVersion, buildNumber: 1 };
 const summary = "새 버전 알림에서 공식 릴리스 노트의 변경 내용을 바로 읽을 수 있습니다.";
 const notice = { ...release, summary };
@@ -601,7 +601,55 @@ async function openLibraryNavigation(page) {
   await navigation.waitFor();
 }
 
-async function verifySearchDetails(page, first, second, control) {
+async function verifySearchTabPadding(app, page, tabs) {
+  const browser = await app.browserWindow(page);
+  const previousSize = await browser.evaluate(window => window.getContentSize());
+  const labels = ["요약", "검수", "정보", "검색 결과"];
+  try {
+    for (const width of [1440, 1250]) {
+      await browser.evaluate((window, [width, height]) => window.setContentSize(width, height), [width, previousSize[1]]);
+      await page.waitForFunction(width => innerWidth === width, width);
+      for (const label of labels) {
+        const selected = tabs.getByRole("tab", { name: label, exact: true });
+        await selected.click();
+        assert.equal(await selected.getAttribute("aria-selected"), "true");
+        const bounds = await tabs.evaluate(list =>
+          [...list.querySelectorAll('[role="tab"]')].map(button => {
+            const box = button.getBoundingClientRect();
+            const range = document.createRange();
+            range.selectNodeContents(button);
+            const text = range.getBoundingClientRect();
+            const style = getComputedStyle(button);
+            return {
+              label: button.textContent.trim(),
+              y: box.top,
+              left: text.left - box.left,
+              right: box.right - text.right,
+              font: [style.fontFamily, style.fontSize, style.letterSpacing],
+              overflow: button.scrollWidth > button.clientWidth,
+            };
+          }));
+        const context = JSON.stringify({ width, selected: label, bounds });
+        assert.deepEqual(bounds.map(tab => tab.label), labels, context);
+        for (const tab of bounds) {
+          assert.deepEqual(tab.font, bounds[0].font, context);
+          assert(Math.abs(tab.y - bounds[0].y) < 1, context);
+          assert(!tab.overflow && tab.left >= 7 && tab.right >= 7, context);
+          assert(Math.abs(tab.left - tab.right) < 2, context);
+          assert(Math.abs(tab.left - bounds[0].left) < 2 && Math.abs(tab.right - bounds[0].right) < 2, context);
+        }
+        console.log("[mac-smoke] installed tab padding", context);
+      }
+    }
+  } finally {
+    await browser.evaluate((window, [width, height]) => window.setContentSize(width, height), previousSize);
+    await page.waitForFunction(width => innerWidth === width, previousSize[0]);
+  }
+  await tabs.getByRole("tab", { name: "요약", exact: true }).click();
+  console.log("[mac-smoke] passed balanced padding for four installed search tabs");
+}
+
+async function verifySearchDetails(app, page, first, second, control) {
   const keyword = "겨울 창고";
   await page.reload({ waitUntil: "domcontentloaded" });
   await openLibraryNavigation(page);
@@ -646,6 +694,7 @@ async function verifySearchDetails(page, first, second, control) {
   await selectSummary(first);
   await results.waitFor();
   assert.deepEqual(await tabs.getByRole("tab").allTextContents(), ["요약", "검수", "정보", "검색 결과"]);
+  if (targetBuildNumber === 2) await verifySearchTabPadding(app, page, tabs);
   await summary.press("End");
   await hits.locator("mark").first().waitFor();
   assert.equal(await results.getAttribute("aria-selected"), "true");
@@ -841,7 +890,7 @@ async function verifyFresh(app, page, scenario) {
   assert.deepEqual(traffic, []);
   console.log("[mac-smoke] passed offline Korean OCR, original spacing highlight, page overlays, and live managed vault changes");
   await verifyPickerRefresh(app, page, doc("scan.pdf"), doc("rotate.pdf"), doc("hidden.pdf"));
-  await verifySearchDetails(page, doc("rotate.pdf"), doc("scan.pdf"), doc(path.basename(spacedFixture)));
+  await verifySearchDetails(app, page, doc("rotate.pdf"), doc("scan.pdf"), doc(path.basename(spacedFixture)));
   await verifyFolderCountsAndFields(app, page, doc("scan.pdf"), doc("rotate.pdf"));
 }
 

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       draft_release_id:
-        description: Numeric ID of the v1.4.0 draft
+        description: Numeric ID of the v1.4.0 or v1.4.0-repack-staging draft
         required: true
         type: string
       windows_setup_asset_id:
@@ -59,7 +59,7 @@ jobs:
           [[ "$DIST_SHA" =~ ^[a-f0-9]{64}$ ]]
           work=$(mktemp -d "$(cd "$RUNNER_TEMP" && pwd -P)/docbogi-140.XXXXXXXX")
           endpoint="repos/$GITHUB_REPOSITORY/releases"
-          draft=$(gh api "$endpoint/$DRAFT_ID" --jq 'select(.draft == true and .prerelease == false and .tag_name == "v1.4.0") | [.id, .tag_name] | @tsv')
+          draft=$(gh api "$endpoint/$DRAFT_ID" --jq 'select(.draft == true and .prerelease == false and (.tag_name == "v1.4.0" or .tag_name == "v1.4.0-repack-staging")) | [.id, .tag_name] | @tsv')
           IFS=$'\t' read -r draft_id draft_tag <<< "$draft"
           test "$draft_id" = "$DRAFT_ID"
           gh api "$endpoint/$DRAFT_ID/assets?per_page=100" > "$work/assets.json"
@@ -80,7 +80,7 @@ jobs:
           printf '%s  %s\n' "$WIN_SHA" "$work/windows-setup.exe" | shasum -a 256 -c -
           mkdir "$work/diagnostics"
           printf '%s\n' "draft=$DRAFT_ID" "draft_tag=$draft_tag" "windows_asset=$WIN_ASSET_ID" "windows_sha256=$WIN_SHA" "dist_sha256=$DIST_SHA" > "$work/diagnostics/inputs.txt"
-          printf '%s\n' "DOCBOGI_MAC_RELEASE_WORK=$work" "DOCBOGI_APPROVED_DIST=$DIST_SHA" >> "$GITHUB_ENV"
+          printf '%s\n' "DOCBOGI_MAC_RELEASE_WORK=$work" "DOCBOGI_APPROVED_DIST=$DIST_SHA" "DOCBOGI_MAC_RELEASE_DRAFT_TAG=$draft_tag" >> "$GITHUB_ENV"
 
       - name: Stage, sign and verify the macOS installer disk
         id: disk
