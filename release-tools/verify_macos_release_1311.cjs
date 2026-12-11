@@ -504,10 +504,10 @@ async function verifyPickerRefresh(app, page, match, other, revisionDocument) {
     const gate = { hold: false, exact: [id], spacing: [], pending: [] };
     globalThis.__macPickerSearchGate = gate;
     ipcMain.removeHandler(channel);
-    ipcMain.handle(channel, (_event, term) => {
-      if (term === query && gate.hold)
-        return new Promise(resolve => gate.pending.push(resolve));
-      return { ok: true, value: { exact: term === query ? gate.exact : [], spacing: term === query ? gate.spacing : [] } };
+    ipcMain.handle(channel, (event, term) => {
+      if (term !== query) return originalHandler(event, term);
+      if (gate.hold) return new Promise(resolve => gate.pending.push(resolve));
+      return { ok: true, value: { exact: gate.exact, spacing: gate.spacing } };
     });
   }, { query, id: match.id });
   try {
@@ -655,7 +655,6 @@ async function verifyFresh(app, page, scenario) {
   assert((await waitForOcr(page, doc("rotate.pdf"), "겨울 창고")).some(hit => hit.target?.region));
 
   await verifyLibraryControls(app, page, mixed);
-  await verifyPickerRefresh(app, page, mixed, doc("scan.pdf"), doc("hidden.pdf"));
   await bridge(page, "setFavorite", "document", mixed.id, true);
   const refiled = path.join(vault.root, "moved.pdf");
   await fs.rename(path.join(added, mixed.name), refiled);
@@ -675,6 +674,7 @@ async function verifyFresh(app, page, scenario) {
   const traffic = await app.evaluate(() => global.__mac1311Offline.blocked);
   assert.deepEqual(traffic, []);
   console.log("[mac-smoke] passed offline Korean OCR, original spacing highlight, page overlays, and live managed vault changes");
+  await verifyPickerRefresh(app, page, doc("scan.pdf"), doc("rotate.pdf"), doc("hidden.pdf"));
 }
 
 runVerification({
