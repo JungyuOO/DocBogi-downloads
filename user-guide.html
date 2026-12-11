@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="DocBogi 1.4.0 사용 가이드. AI 연결부터 문서 검수, 업무대장, 캘린더와 인수인계까지 실제 화면으로 안내합니다.">
+  <meta name="description" content="DocBogi 1.4.1 사용 가이드. AI 연결부터 문서 검수, 업무대장, 캘린더와 인수인계까지 실제 화면으로 안내합니다.">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f7f4ec">
   <link rel="canonical" href="https://jungyuoo.github.io/DocBogi-downloads/user-guide.html">
@@ -171,15 +171,17 @@
       @supports selector(.content:has(.chapter:target)) {
         .content > .chapter { display: none; }
         .content > .chapter:target,
-        .content:not(:has(> .chapter:target)) > .chapter:first-of-type { display: block; }
-        body:has(.content > .chapter:target:not(:first-of-type)) .intro { display: none; }
+        .content > .chapter:has(:target),
+        .content:not(:has(> .chapter:target, > .chapter :target)) > .chapter:first-of-type { display: block; }
+        body:has(.content > .chapter:target:not(:first-of-type),
+          .content > .chapter:not(:first-of-type) :target) .intro { display: none; }
       }
     }
     .chapter { padding-block: clamp(1.7rem, 4.3vw, 3.1rem); border-bottom: 1px solid var(--line); }
     .chapter:last-child { border-bottom: 0; }
     .chapter h2 { margin-bottom: .57rem; font-size: clamp(1.75rem, 3.3vw, 2.65rem); font-weight: 720; letter-spacing: -.055em; line-height: 1.22; }
-    .chapter h2:focus { outline: none; }
-    .chapter h2:focus-visible { outline: .16rem solid var(--focus); outline-offset: .18rem; }
+    .chapter :is(h2, h3[tabindex]):focus { outline: none; }
+    .chapter :is(h2, h3[tabindex]):focus-visible { outline: .16rem solid var(--focus); outline-offset: .18rem; }
     .chapter h3 { margin-block: 1.25rem .45rem; font-size: 1.095rem; line-height: 1.45; letter-spacing: -.025em; }
     .chapter p + p, .chapter p + ul { margin-top: .65rem; }
     .chapter .lead { max-width: 42rem; color: var(--muted); font-size: 1.03rem; }
@@ -313,9 +315,9 @@
 </header>
 
   <header class="intro wrap" id="top">
-    <p class="release">DocBogi v1.4.0</p>
+    <p class="release">DocBogi v1.4.1</p>
     <h1>사용 가이드</h1>
-    <p>첫 실행에서 AI를 연결하고, 업무 문서를 모아 검색하고, 검수와 일정의 근거를 원문에서 확인하는 방법입니다. 본문은 v1.4.0 기준입니다. 화면 예시는 v1.1.6, v1.1.8, v1.1.9, v1.4.0에서 촬영했습니다.</p>
+    <p>첫 실행에서 AI를 연결하고, 업무 문서를 모아 검색하고, 검수와 일정의 근거를 원문에서 확인하는 방법입니다. 본문은 v1.4.1 기준입니다. 화면 예시는 v1.1.6, v1.1.8, v1.1.9, v1.4.0에서 촬영했습니다.</p>
   </header>
   <div class="layout wrap">
     <aside class="sidebar" aria-label="가이드 탐색">
@@ -675,7 +677,7 @@
         <p>추출된 본문 중 질문과 관련된 구간을 사용합니다. 문서당 최대 60개 구간, 전체 50,000자 범위 안에서 제공하므로 전송 범위를 펼쳐 확인하세요. 본문 추출 또는 AI 연결 상태도 확인한 뒤 필요한 문서와 질문을 다시 고릅니다.</p>
       </section>
 
-      <section class="chapter" id="workbench" aria-labelledby="workbench-heading" data-topic data-keywords="문서 작업실 편집 초안 원본 보존 수정안 Codex DOCX PPTX HWP HWPX XLS XLSX PDF 주석 사본 배치 확인 필요 표 행 영역 원본 페이지 최근 작업 대화 기록 교정 문구 키보드 방향키 검토 메모">
+      <section class="chapter" id="workbench" aria-labelledby="workbench-heading" data-topic data-keywords="문서 작업실 편집 초안 원본 보존 수정안 Codex DOCX PPTX HWP HWPX XLS XLSX PDF 주석 사본 배치 확인 필요 표 행 영역 원본 페이지 최근 작업 대화 기록 PDF 인용 추출 본문 교정 문구 키보드 방향키 검토 메모">
         <h2 id="workbench-heading" tabindex="-1">문서 작업실과 사본</h2>
         <p class="lead">위치를 확인하며 본문이나 텍스트 셀을 고치고, 원본과 같은 형식의 새 사본으로 저장합니다.</p>
         <h3>Claude Code에서 별도로 작업하기</h3>
@@ -704,6 +706,12 @@
             <figcaption><strong>작업실 PDF 배치 확인.</strong> v1.1.8에서 촬영한 재고 예시 PDF입니다. 우측 후보를 선택하면 1페이지 원본에 표시된 일곱 영역을 확인할 수 있습니다.</figcaption>
           </figure>
         </div>
+        <h3 id="workbench-pdf-citations" tabindex="-1">저장된 PDF 대화의 인용 확인하기</h3>
+        <ol>
+          <li><strong>문서 작업실</strong>에서 현재 원문의 PDF를 엽니다. 현재 대화에서 인용을 확인하거나 <strong>대화 기록 → 이 대화 읽기</strong>로 보관된 대화를 엽니다.</li>
+          <li>Codex 답변 아래에 표시된 인용문을 누릅니다. 원본의 해당 페이지로 이동합니다. 인용 위치를 정확히 확인할 수 있으면 원본 미리보기의 해당 구간에 테두리를 표시하고 그 위치로 스크롤합니다.</li>
+          <li>원본에서 위치를 확인할 수 없으면 <strong>질문할 추출 본문 확인</strong>을 펼쳐 확인된 인용문을 강조합니다. 이때 앱이 추출 본문을 표시하는 이유를 안내합니다.</li>
+        </ol>
         <h3>검수 후보에서 요청 초안 만들기</h3>
         <p>편집할 수 있는 문서는 검수 후보의 <strong>AI에게 수정 요청</strong>을 누릅니다. PDF는 <strong>AI에게 교정 문구 요청</strong> 또는 <strong>AI에게 배치 검토 요청</strong>을 사용합니다. 기존 초안을 바꾸기 전에는 확인 창을 표시합니다. 요청은 내용을 직접 확인하고 <strong>Codex에 요청</strong>을 눌러 보냅니다.</p>
         <h3>작업실에서 PDF 배치 확인과 메모 남기기</h3>
@@ -901,7 +909,7 @@
 
       <section class="chapter" id="install" aria-labelledby="install-heading" data-topic data-keywords="Windows x64 macOS DMG EXE 설치 SmartScreen Gatekeeper 알림 영역 트레이 종료 업데이트 애플 실리콘 Intel">
         <h2 id="install-heading" tabindex="-1">설치와 종료</h2>
-        <p class="lead">공식 다운로드 페이지에서 내 기기에 맞는 DocBogi v1.4.0 빌드 2 설치 파일을 받습니다. v1.2.0 사용자는 이 파일로 먼저 직접 업그레이드합니다.</p>
+        <p class="lead">공식 다운로드 페이지에서 내 기기에 맞는 DocBogi v1.4.1 빌드 1 설치 파일을 받습니다. v1.2.0 사용자는 이 파일로 먼저 직접 업그레이드합니다.</p>
         <h3>Windows x64</h3>
         <ol>
           <li>공식 다운로드 페이지에서 Windows x64 EXE를 받아 설치 마법사를 진행합니다. 바탕화면에 아이콘을 두려면 설치 중 표시되는 바로가기 옵션을 선택합니다.</li>
@@ -961,7 +969,7 @@
     </main>
   </div>
   <footer class="footer wrap">
-    <p>DocBogi v1.4.0 사용 가이드</p>
+    <p>DocBogi v1.4.1 사용 가이드</p>
     <a href="#top">가이드 처음으로 ↑</a>
   </footer>
 
@@ -1082,8 +1090,19 @@
         search.focus();
       });
 
-      function topicFromHash(hash) {
-        return topics.find(topic => "#" + topic.id === hash);
+      function destinationFromHash(hash) {
+        if (!hash.startsWith("#")) return null;
+        let id;
+        try {
+          id = decodeURIComponent(hash.slice(1));
+        } catch {
+          return null;
+        }
+        const anchor = document.getElementById(id);
+        const section = anchor?.closest("[data-topic]");
+        if (!section) return null;
+        const topic = topics.find(topic => topic.id === section.id);
+        return topic ? { topic, anchor: anchor === section ? topic.heading : anchor } : null;
       }
 
       function updateChapterLink(link, topic, label) {
@@ -1095,23 +1114,23 @@
       }
 
       function updateCurrent({ focus = false, scroll = false } = {}) {
-        const selected = topicFromHash(window.location.hash);
-        const index = selected ? topics.indexOf(selected) : 0;
+        const destination = destinationFromHash(window.location.hash);
+        const index = destination ? topics.indexOf(destination.topic) : 0;
         const currentHash = "#" + topics[index].id;
         for (const link of tocLinks) {
           if (link.hash === currentHash) link.setAttribute("aria-current", "location");
           else link.removeAttribute("aria-current");
         }
-        skip.href = selected ? currentHash : "#guide";
+        skip.href = destination ? currentHash : "#guide";
         updateChapterLink(previousChapter, topics[index - 1], "← 이전 장");
         updateChapterLink(nextChapter, topics[index + 1], "다음 장 →");
         chapterNav.hidden = false;
 
-        if (!selected) return;
+        if (!destination) return;
         if (mobile.matches) toc.open = false;
         searchResults.hidden = true;
-        if (scroll) selected.heading.scrollIntoView({ block: "start" });
-        if (focus) selected.heading.focus({ preventScroll: true });
+        if (scroll) destination.anchor.scrollIntoView({ block: "start" });
+        if (focus) destination.anchor.focus({ preventScroll: true });
       }
 
       function updateToc() {
@@ -1127,7 +1146,7 @@
       document.addEventListener("click", event => {
         const link = event.target.closest("a[href^='#']");
         if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-        if (link.hash !== window.location.hash || !topicFromHash(link.hash)) return;
+        if (link.hash !== window.location.hash || !destinationFromHash(link.hash)) return;
         event.preventDefault();
         updateCurrent({ focus: true, scroll: true });
       });
