@@ -8,41 +8,41 @@ const { openCalendar, verifyCalendarEditor } = require("./verify_macos_release_1
 const { verifyFresh: verifyExistingFresh } = require("./verify_macos_release_119.cjs");
 const { verifyRepackPdfAnnotations } = require("./verify_macos_release_120.cjs");
 
-const baseVersion = "1.3.11";
-const targetVersion = "1.4.0";
-const announcementVersion = "1.4.1";
-const baseBuildNumber = 1;
-const targetBuildNumber = process.env.DOCBOGI_MAC_RELEASE_DRAFT_TAG === "v1.4.0-repack-staging" ? 2 : 1;
-const release = { version: announcementVersion, buildNumber: 1 };
-const summary = "새 버전 알림에서 공식 릴리스 노트의 변경 내용을 바로 읽을 수 있습니다.";
-const notice = { ...release, summary };
 const repository = "JungyuOO/DocBogi-downloads";
 const apiUrl = `https://api.github.com/repos/${repository}/releases/latest`;
 const releaseBase = `https://github.com/${repository}/releases`;
-const name = `DocBogi-${announcementVersion}-mac-universal.dmg`;
-const download = `${releaseBase}/download/v${announcementVersion}/${name}`;
-const notes = `${releaseBase}/tag/v${announcementVersion}`;
-const response = {
-  draft: false, prerelease: false, tag_name: `v${announcementVersion}`,
-  body: [
-    "<!-- docbogi-build-number: 1 -->",
-    "",
-    "## 이번 버전의 변경 내용",
-    "**새 버전 알림**에서 공식 릴리스 노트의 변경 내용을 바로 읽을 수 있습니다.",
-    "",
-    "## 설치 및 SHA-256",
-    "- " + name,
-  ].join("\n"),
-  assets: [{ name, state: "uploaded", browser_download_url: download }],
-};
-const releaseFor = (version, buildNumber = 1) => {
-  const installer = `DocBogi-${version}-mac-universal.dmg`;
+
+function releaseFor(version, buildNumber, summary) {
+  const name = `DocBogi-${version}-mac-universal.dmg`;
   return {
-    ...response, tag_name: `v${version}`,
-    body: response.body.replace("docbogi-build-number: 1", "docbogi-build-number: " + buildNumber),
-    assets: [{ name: installer, state: "uploaded", browser_download_url: `${releaseBase}/download/v${version}/${installer}` }],
+    draft: false, prerelease: false, tag_name: `v${version}`,
+    body: [
+      `<!-- docbogi-build-number: ${buildNumber} -->`,
+      "",
+      "## 이번 버전의 변경 내용",
+      summary,
+      "",
+      "## 설치 및 SHA-256",
+      "- " + name,
+    ].join("\n"),
+    assets: [{ name, state: "uploaded", browser_download_url: `${releaseBase}/download/v${version}/${name}` }],
   };
-};
+}
+
+function releaseFixture(config) {
+  const { baseVersion, baseBuildNumber, targetVersion, targetBuildNumber, announcementVersion, summary, targetSummary = summary } = config;
+  const release = { version: announcementVersion, buildNumber: 1 };
+  const response = releaseFor(announcementVersion, 1, summary);
+  return {
+    ...config, targetSummary, release, response,
+    notice: { ...release, summary },
+    download: response.assets[0].browser_download_url,
+    notes: `${releaseBase}/tag/v${announcementVersion}`,
+    baseline: releaseFor(baseVersion, baseBuildNumber, targetSummary),
+    target: releaseFor(targetVersion, targetBuildNumber, targetSummary),
+    rebuild: releaseFor(targetVersion, targetBuildNumber + 1, targetSummary),
+  };
+}
 const fixtures = path.join(__dirname, "fixtures-130");
 const spacedFixture = path.join(__dirname, "fixtures-134", "spaced-body.pdf");
 const spacingQuery = "계약만료일";
@@ -53,8 +53,9 @@ const row = (page, document) => page.locator(`tbody tr[data-document-id="${docum
 const showLibrary = page => page.getByRole("navigation", { name: "문서함", exact: true })
   .getByRole("button", { name: /^전체 문서(?:\s|$)/ }).click();
 
-async function configureApplication(app, { version }) {
-  await app.evaluate(({ app: electronApp, shell, session }, { apiUrl, defaultResponse, currentResponse, legacy }) => {
+async function configureApplication(app, { version }, releases) {
+  const { baseVersion, targetVersion, baseline, target, response, rebuild } = releases;
+  await app.evaluate(({ app: electronApp, shell, session }, { apiUrl, defaultResponse, currentResponse, rebuildResponse, legacy }) => {
     const fresh = electronApp.getPath("userData").split("/").at(-2) === "fresh-install";
     const usage = { blocked: [], requests: [], opened: [], releaseCase: fresh || legacy ? "current" : "default" };
     global.__mac140Offline = usage;
@@ -67,7 +68,9 @@ async function configureApplication(app, { version }) {
       usage.requests.push({ method: init?.method, credentials: init?.credentials, redirect: init?.redirect,
         authorized: new Headers(init?.headers).has("authorization"), body: init?.body ?? null });
       if (usage.releaseCase === "offline") throw new TypeError("Synthetic release connection failure");
-      return Response.json(usage.releaseCase === "current" ? currentResponse : defaultResponse);
+      if (usage.releaseCase === "current") return Response.json(currentResponse);
+      if (usage.releaseCase === "rebuild") return Response.json(rebuildResponse);
+      return Response.json(defaultResponse);
     };
     session.defaultSession.webRequest.onBeforeRequest((request, callback) => {
       const allowed = /^(?:file:|data:|about:|blob:)/.test(request.url);
@@ -77,8 +80,9 @@ async function configureApplication(app, { version }) {
     shell.openExternal = async url => { usage.opened.push(url); };
   }, {
     apiUrl,
-    defaultResponse: version === targetVersion ? response : releaseFor(targetVersion, targetBuildNumber),
-    currentResponse: releaseFor(version, version === targetVersion ? targetBuildNumber : baseBuildNumber),
+    defaultResponse: version === targetVersion ? response : target,
+    currentResponse: version === targetVersion ? target : baseline,
+    rebuildResponse: rebuild,
     legacy: version === baseVersion,
   });
 }
@@ -148,7 +152,8 @@ async function releaseUsage(app) {
 const setReleaseCase = (app, mode) =>
   app.evaluate((_, value) => { global.__mac140Offline.releaseCase = value; }, mode);
 
-async function verifyReleaseNotice(app, page, { restarted = false, fresh = false } = {}) {
+async function verifyReleaseNotice(app, page, releases, { restarted = false, fresh = false } = {}) {
+  const { announcementVersion, download, notes, notice, release, summary } = releases;
   const modal = noticeDialog(page);
   if (!restarted) {
     await modal.waitFor({ state: "visible" });
@@ -174,7 +179,8 @@ async function verifyReleaseNotice(app, page, { restarted = false, fresh = false
   assert.equal(await modal.count(), 0);
 }
 
-async function verifyManualRelease(app, page) {
+async function verifyManualRelease(app, page, releases) {
+  const { announcementVersion, download, notes, summary, targetVersion, targetBuildNumber, verifySameVersionRebuild } = releases;
   const before = await releaseUsage(app);
   await page.locator(".topbar-actions").getByRole("button", { name: "설정", exact: true }).click();
   const settings = page.getByRole("dialog", { name: "설정", exact: true });
@@ -213,9 +219,21 @@ async function verifyManualRelease(app, page) {
   await page.keyboard.press("Escape");
   await settings.waitFor({ state: "hidden" });
   console.log("[mac-smoke] passed manual release check for current, dismissed newer and offline responses");
+
+  if (verifySameVersionRebuild) {
+    await new Promise(resolve => setTimeout(resolve, 1600));
+    await setReleaseCase(app, "rebuild");
+    assert.deepEqual(await bridge(page, "officialReleaseCheck"), {
+      state: "available", release: { version: targetVersion, buildNumber: targetBuildNumber + 1 },
+    });
+    assert.equal(await bridge(page, "releaseNotice"), null);
+    assert.deepEqual((await releaseUsage(app)).requests.slice(usage.requests.length), expectedRequest);
+    console.log("[mac-smoke] passed same-version build ordering");
+  }
 }
 
-async function seedBaseline(app, page, scratch, scenario) {
+async function seedBaseline(app, page, scratch, scenario, releases) {
+  const { baseVersion, targetVersion, targetBuildNumber, targetSummary } = releases;
   const fixture = await seedExistingRecords(app, page, scratch, scenario, baseVersion);
   await bridge(page, "createFolder", null, "이전 보관 폴더", "");
   const parent = (await bridge(page, "snapshot")).folders.find(folder => folder.name === "이전 보관 폴더");
@@ -251,9 +269,9 @@ async function seedBaseline(app, page, scratch, scenario) {
   const modal = noticeDialog(page);
   await modal.waitFor({ state: "visible" });
   await modal.getByText("DocBogi " + targetVersion + " 새 버전", { exact: true }).waitFor();
-  await modal.getByText(summary, { exact: true }).waitFor();
+  await modal.getByText(targetSummary, { exact: true }).waitFor();
   assert.equal(await modal.getByText("빌드 1", { exact: true }).count(), 0);
-  assert.deepEqual(await bridge(page, "releaseNotice"), { ...baselineNotice, summary });
+  assert.deepEqual(await bridge(page, "releaseNotice"), { ...baselineNotice, summary: targetSummary });
   assert.equal(await legacyNotice(page).count(), 0);
   await modal.getByRole("button", { name: "나중에", exact: true }).click();
   await modal.waitFor({ state: "detached" });
@@ -310,7 +328,7 @@ async function verifyAppearance(app, page, restarted) {
     : "[mac-smoke] passed installed light, dark and system appearance switches");
 }
 
-async function verifyMigrated(page, fixture, app, restarted) {
+async function verifyMigrated(page, fixture, app, restarted, releases) {
   await verifyExistingRecords(page, fixture);
   const snapshot = await bridge(page, "snapshot");
   const document = snapshot.documents.find(item => item.id === fixture.document.id);
@@ -319,8 +337,8 @@ async function verifyMigrated(page, fixture, app, restarted) {
   assert(snapshot.folders.some(it => it.id === fixture.nested.id && it.parentId === fixture.parent.id));
   assert(snapshot.favorites.documents.includes(document.id));
   assert(snapshot.jobs.every(job => job.documentId !== document.id || job.step !== "analyze"));
-  await verifyReleaseNotice(app, page, { restarted });
-  await verifyManualRelease(app, page);
+  await verifyReleaseNotice(app, page, releases, { restarted });
+  await verifyManualRelease(app, page, releases);
   const cached = await waitForOcr(page, document);
   assert.deepEqual(cached.map(hit => [hit.source, hit.target?.page]), [["ocr", 2]]);
   const spaced = snapshot.documents.find(item => item.id === fixture.spaced.id);
@@ -847,7 +865,8 @@ async function verifySheetJsTemplate(app, page, scenario) {
   console.log("[mac-smoke] passed SheetJS XLSX workbench editing and ledger template registration");
 }
 
-async function verifyFresh(app, page, scenario) {
+async function verifyFresh(app, page, scenario, releases) {
+  const { release, verifyTabPadding = releases.targetBuildNumber === 2, verifyNewFeatures } = releases;
   assert.equal((await bridge(page, "snapshot")).appearanceMode, "system");
   await waitForBridgeState("fresh install official check", 12000, async () => (await releaseUsage(app)).requests.length === 1);
   assert.equal(await noticeDialog(page).count(), 0);
@@ -867,11 +886,11 @@ async function verifyFresh(app, page, scenario) {
   assert.equal(await editor.getByLabel("제목", { exact: true }).inputValue(), "입력을 보호하는 새 버전 알림 검증");
   await editor.getByRole("button", { name: "닫기", exact: true }).click();
   await editor.waitFor({ state: "hidden" });
-  await verifyReleaseNotice(app, page, { fresh: true });
+  await verifyReleaseNotice(app, page, releases, { fresh: true });
   console.log("[mac-smoke] passed modal deferral behind calendar editor and title close on the calendar surface");
 
   await showLibrary(page);
-  await verifyManualRelease(app, page);
+  await verifyManualRelease(app, page, releases);
   const { vault } = await bridge(page, "snapshot");
   const added = path.join(vault.root, "외부", "추가");
   await fs.mkdir(added, { recursive: true });
@@ -916,10 +935,32 @@ async function verifyFresh(app, page, scenario) {
   await verifyPickerRefresh(app, page, doc("scan.pdf"), doc("rotate.pdf"), doc("hidden.pdf"));
   await verifySearchDetails(page, doc("rotate.pdf"), doc("scan.pdf"), doc(path.basename(spacedFixture)));
   await verifyFolderCountsAndFields(app, page, doc("scan.pdf"), doc("rotate.pdf"));
-  if (targetBuildNumber === 2) await verifySearchTabPadding(page, doc("scan.pdf"), doc(path.basename(spacedFixture)));
+  if (verifyTabPadding) await verifySearchTabPadding(page, doc("scan.pdf"), doc(path.basename(spacedFixture)));
+  await verifyNewFeatures?.(app, page, scenario);
 }
 
-runVerification({
-  baseVersion, targetVersion, configureApplication, seedBaseline, verifyMigrated, verifyFresh,
-  openCalendar, verifyCalendarEditor, exerciseTimeout: 150000, watchdogMs: 540000,
-});
+function verifyRelease(config) {
+  const releases = releaseFixture(config);
+  runVerification({
+    baseVersion: releases.baseVersion,
+    targetVersion: releases.targetVersion,
+    configureApplication: (app, options) => configureApplication(app, options, releases),
+    seedBaseline: (app, page, scratch, scenario) => seedBaseline(app, page, scratch, scenario, releases),
+    verifyMigrated: (page, fixture, app, restarted) => verifyMigrated(page, fixture, app, restarted, releases),
+    verifyFresh: (app, page, scenario) => verifyFresh(app, page, scenario, releases),
+    openCalendar, verifyCalendarEditor, exerciseTimeout: 150000, watchdogMs: 540000,
+  });
+}
+
+module.exports = { verifyRelease };
+
+if (require.main === module) {
+  verifyRelease({
+    baseVersion: "1.3.11",
+    baseBuildNumber: 1,
+    targetVersion: "1.4.0",
+    targetBuildNumber: process.env.DOCBOGI_MAC_RELEASE_DRAFT_TAG === "v1.4.0-repack-staging" ? 2 : 1,
+    announcementVersion: "1.4.1",
+    summary: "새 버전 알림에서 공식 릴리스 노트의 변경 내용을 바로 읽을 수 있습니다.",
+  });
+}
