@@ -601,7 +601,11 @@ async function openLibraryNavigation(page) {
   await navigation.waitFor();
 }
 
-async function verifySearchTabPadding(page, tabs) {
+async function verifySearchTabPadding(page, fixture, control) {
+  await page.reload({ waitUntil: "domcontentloaded" });
+  const detail = page.locator("#docvia-details");
+  const tabs = detail.getByRole("tablist", { name: "문서 상세 탭" });
+  const panel = detail.getByRole("tabpanel").and(page.locator(`[data-document-id="${fixture.id}"]`));
   const { height, deviceScaleFactor } = await page.evaluate(() => ({
     height: innerHeight,
     deviceScaleFactor: devicePixelRatio,
@@ -612,6 +616,19 @@ async function verifySearchTabPadding(page, tabs) {
     for (const width of [1440, 1250]) {
       await session.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor, mobile: false });
       await page.waitForFunction(width => innerWidth === width, width, { timeout: 5000 });
+      if (width === 1440) {
+        await openLibraryNavigation(page);
+        await showLibrary(page);
+        await row(page, control).waitFor();
+        await searchBox(page).fill(fixture.name);
+      }
+      await row(page, control).waitFor({ state: "hidden" });
+      await row(page, fixture).waitFor();
+      await page.getByText("문서 본문을 검색하는 중입니다.", { exact: true }).waitFor({ state: "hidden" });
+      assert.equal(await searchBox(page).inputValue(), fixture.name);
+      if (!await panel.isVisible()) await row(page, fixture).locator(".file-name strong").click();
+      await panel.waitFor();
+      await tabs.waitFor();
       for (const label of labels) {
         const selected = tabs.getByRole("tab", { name: label, exact: true });
         await selected.click();
@@ -654,10 +671,6 @@ async function verifySearchTabPadding(page, tabs) {
       await session.detach();
     }
   }
-  await page.waitForFunction(() => new Promise(resolve => {
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)));
-  }), undefined, { timeout: 5000 });
-  await tabs.getByRole("tab", { name: "요약", exact: true }).click();
   console.log("[mac-smoke] passed balanced padding for four installed search tabs");
 }
 
@@ -706,7 +719,6 @@ async function verifySearchDetails(page, first, second, control) {
   await selectSummary(first);
   await results.waitFor();
   assert.deepEqual(await tabs.getByRole("tab").allTextContents(), ["요약", "검수", "정보", "검색 결과"]);
-  if (targetBuildNumber === 2) await verifySearchTabPadding(page, tabs);
   await summary.press("End");
   await hits.locator("mark").first().waitFor();
   assert.equal(await results.getAttribute("aria-selected"), "true");
@@ -904,6 +916,7 @@ async function verifyFresh(app, page, scenario) {
   await verifyPickerRefresh(app, page, doc("scan.pdf"), doc("rotate.pdf"), doc("hidden.pdf"));
   await verifySearchDetails(page, doc("rotate.pdf"), doc("scan.pdf"), doc(path.basename(spacedFixture)));
   await verifyFolderCountsAndFields(app, page, doc("scan.pdf"), doc("rotate.pdf"));
+  if (targetBuildNumber === 2) await verifySearchTabPadding(page, doc("scan.pdf"), doc(path.basename(spacedFixture)));
 }
 
 runVerification({
