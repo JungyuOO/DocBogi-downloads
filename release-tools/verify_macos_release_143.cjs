@@ -6,6 +6,52 @@ const { verifyRelease } = require("./verify_macos_release_140.cjs");
 
 const targetSummary = "폭과 높이가 작은 창에서도 문서함을 열면 첫 문서가 바로 보입니다. 검색 옆에서 상세 필터와 홈 작업을 열 수 있고, 앱을 다시 열면 마지막 창 위치와 크기, 최대화 상태를 복원합니다.";
 
+function readCompactCardLayout({ width, requireReady = false }) {
+  const workspace = document.querySelector(".workspace");
+  const explorer = workspace?.querySelector(".explorer-content");
+  const firstCard = explorer?.querySelector('.document-cards tr[data-document-index="0"]');
+  const secondCard = explorer?.querySelector('.document-cards tr[data-document-index="1"]');
+  const rect = element => element?.getBoundingClientRect().toJSON() ?? null;
+  const first = rect(firstCard);
+  const second = rect(secondCard);
+  const area = rect(explorer);
+  const x = first ? first.left + first.width / 2 : 0;
+  const y = first ? first.top + first.height / 2 : 0;
+  const hit = document.elementFromPoint(x, y);
+  const disclosures = [".library-toolbar-advanced", ".library-home-disclosure"].map(selector => {
+    const element = workspace?.querySelector(selector);
+    const body = element?.querySelector(":scope > .inline-disclosure-body");
+    const animations = [...(element?.getAnimations() ?? []), ...(body?.getAnimations() ?? [])];
+    return {
+      selector, bounds: rect(element), body: rect(body),
+      open: element?.hasAttribute("data-open") ?? null,
+      animating: animations.some(animation => animation.pending || animation.playState === "running"),
+    };
+  });
+  const layout = {
+    width: innerWidth, height: innerHeight, x, y,
+    compact: workspace?.hasAttribute("data-compact-library") ?? false,
+    visible: !!first && !!area && first.width > 0 && first.height > 0
+      && first.left >= Math.max(area.left, 0) - 1 && first.right <= Math.min(area.right, innerWidth) + 1
+      && first.top >= Math.max(area.top, 0) - 1 && first.bottom <= Math.min(area.bottom, innerHeight) + 1
+      && hit?.closest('tr[data-document-index="0"]') === firstCard,
+    oneColumn: !!first && !!second && Math.abs(first.left - second.left) < 1
+      && Math.abs(first.width - second.width) < 1 && second.top >= first.bottom - 1,
+    explorerScroll: explorer?.scrollTop ?? null,
+    workspaceScroll: workspace?.scrollTop ?? null,
+    explorerOverflow: explorer ? explorer.scrollHeight - explorer.clientHeight : null,
+    workspaceOverflow: workspace ? workspace.scrollHeight - workspace.clientHeight : null,
+    first, second, explorer: area, disclosures,
+    headers: Object.fromEntries([".topbar", ".workspace-heading", ".list-toolbar", ".library-toolbar-search", ".list-footnote"]
+      .map(selector => [selector, rect(workspace?.querySelector(selector))])),
+    selection: rect(workspace?.querySelector(".selection-toolbar")),
+    hit: hit ? { tag: hit.tagName, className: hit.getAttribute("class") } : null,
+  };
+  const ready = innerWidth === width && innerHeight === 480 && layout.compact && layout.oneColumn && layout.visible
+    && disclosures.every(disclosure => !disclosure.animating && disclosure.open === false && disclosure.bounds?.height <= 1);
+  return !requireReady || ready ? layout : false;
+}
+
 async function verifyCardGrid(app, page, scenario) {
   const filenames = [
     "DocBogiCardGridUnbrokenFilenameSegment".repeat(4) + ".docx",
@@ -89,31 +135,20 @@ async function verifyCardGrid(app, page, scenario) {
     await waitForColumns(3, false);
     const workspace = page.locator(".workspace");
     const explorer = workspace.locator(".explorer-content");
-    const firstCard = explorer.locator('.document-cards tr[data-document-index="0"]');
     for (const width of [360, 420]) {
       await explorer.evaluate(element => { element.scrollTop = 0; });
       await session.send("Emulation.setDeviceMetricsOverride", { width, height: 480, deviceScaleFactor, mobile: false });
-      await page.waitForFunction(width => innerWidth === width && innerHeight === 480, width, { timeout: 5000 });
-      await workspace.and(page.locator("[data-compact-library]")).waitFor();
-      await firstCard.waitFor();
-      const layout = await firstCard.evaluate(card => {
-        const explorer = card.closest(".explorer-content");
-        const workspace = explorer.closest(".workspace");
-        const bounds = card.getBoundingClientRect();
-        const area = explorer.getBoundingClientRect();
-        const x = bounds.left + bounds.width / 2;
-        const y = bounds.top + bounds.height / 2;
-        return {
-          x, y, visible: bounds.top >= area.top - 1 && bounds.bottom <= Math.min(area.bottom, innerHeight) + 1
-            && !!document.elementFromPoint(x, y)?.closest('tr[data-document-index="0"]'),
-          explorerScroll: explorer.scrollTop,
-          workspaceScroll: workspace.scrollTop,
-          explorerOverflow: explorer.scrollHeight - explorer.clientHeight,
-          workspaceOverflow: workspace.scrollHeight - workspace.clientHeight,
-        };
-      });
-      const context = JSON.stringify({ width, ...layout });
-      assert(layout.visible && layout.explorerScroll === 0 && layout.workspaceScroll === 0, context);
+      let layout;
+      try {
+        const settled = await page.waitForFunction(readCompactCardLayout, { width, requireReady: true }, { timeout: 5000 });
+        layout = await settled.jsonValue();
+        await settled.dispose();
+      } catch (error) {
+        const diagnostic = await page.evaluate(readCompactCardLayout, { width });
+        throw new Error(`Compact card layout did not settle at ${width} × 480: ${JSON.stringify(diagnostic)}`, { cause: error });
+      }
+      const context = JSON.stringify(layout);
+      assert(layout.oneColumn && layout.visible && layout.explorerScroll === 0 && layout.workspaceScroll === 0, context);
       assert(layout.explorerOverflow > 0 && layout.workspaceOverflow <= 1, context);
       await page.mouse.move(layout.x, layout.y);
       await page.mouse.wheel(0, 350);
