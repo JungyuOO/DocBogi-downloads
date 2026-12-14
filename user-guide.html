@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="DocBogi 1.5.0 사용 가이드. AI 연결부터 문서 검수, 업무대장, 캘린더와 인수인계까지 실제 화면으로 안내합니다.">
+  <meta name="description" content="DocBogi 1.5.1 사용 가이드. AI 연결부터 문서 검수, 업무대장, 캘린더와 인수인계까지 실제 화면으로 안내합니다.">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f7f4ec">
   <link rel="canonical" href="https://jungyuoo.github.io/DocBogi-downloads/user-guide.html">
@@ -315,9 +315,9 @@
 </header>
 
   <header class="intro wrap" id="top">
-    <p class="release">DocBogi v1.5.0</p>
+    <p class="release">DocBogi v1.5.1</p>
     <h1>사용 가이드</h1>
-    <p>첫 실행에서 AI를 연결하고, 업무 문서를 모아 검색하고, 검수와 일정의 근거를 원문에서 확인하는 방법입니다. 본문은 v1.5.0 기준입니다. 화면 예시는 v1.1.6, v1.1.8, v1.1.9, v1.4.0, v1.4.2에서 촬영했습니다.</p>
+    <p>첫 실행에서 AI를 연결하고, 업무 문서를 모아 검색하고, 검수와 일정의 근거를 원문에서 확인하는 방법입니다. 본문은 v1.5.1 기준입니다. 화면 예시는 v1.1.6, v1.1.8, v1.1.9, v1.4.0, v1.4.2에서 촬영했습니다.</p>
   </header>
   <div class="layout wrap">
     <aside class="sidebar" aria-label="가이드 탐색">
@@ -701,7 +701,7 @@
         <ol>
           <li>왼쪽 <strong>문서 작업실</strong>에서 상단 <strong>작업실 문서</strong>를 고르거나 문서 설명의 <strong>작업실에서 열기</strong>를 누릅니다.</li>
           <li>지원하는 문단이나 셀을 골라 <strong>문단 직접 수정</strong> 또는 <strong>셀 텍스트 수정</strong>을 누릅니다. 내용을 확인한 후 <strong>초안에 적용</strong>을 누릅니다. PDF는 지원하는 페이지의 하이라이트와 메모를 추가합니다.</li>
-          <li><strong>AI에게 보낼 요청</strong>에 원하는 작업을 입력합니다. 위에 표시된 전송 범위를 확인한 뒤 <strong>Codex에 요청</strong>을 누릅니다. 선택한 문단이나 셀, PDF의 해당 페이지 또는 제공 가능한 문서 앞부분 일부를 사용합니다. 한 페이지에는 추출 본문 최대 12,000자, 문서 앞부분에는 최대 8,000자를 보냅니다. 앞선 문답이 함께 전송되면 입력창 위에 표시됩니다.</li>
+          <li><strong>AI에게 보낼 요청</strong>에 원하는 작업을 입력합니다. 위에 표시된 전송 범위를 확인한 뒤 <strong>Enter</strong> 또는 <strong>Codex에 요청</strong>으로 보냅니다. <strong>Shift+Enter</strong>로 줄을 바꿉니다. 선택한 문단이나 셀, PDF의 해당 페이지 또는 제공 가능한 문서 앞부분 일부를 사용합니다. 한 페이지에는 추출 본문 최대 12,000자, 문서 앞부분에는 최대 8,000자를 보냅니다. 여러 문단이 있는 DOCX를 처음 열고 문단을 고르지 않으면 문서 앞부분의 최대 12개 구간을 사용합니다. 앞선 문답이 함께 전송되면 입력창 위에 표시됩니다.</li>
           <li>편집 가능한 문서의 수정안은 원문과 대조해 확인한 뒤 <strong>적용</strong>합니다. PDF에서는 교정 문구와 배치 검토를 답변으로 읽고 필요한 내용을 주석으로 남길 수 있습니다.</li>
           <li>저장할 변경을 적용하면 상단에 <strong>문서 사본 저장</strong>과 <strong>보관함에 추가</strong>가 함께 표시됩니다. <strong>문서 사본 저장</strong>으로 새 이름과 위치를 정합니다. 보관함에도 별도 문서로 등록하려면 <strong>보관함에 추가</strong>를 선택합니다. 등록한 사본은 로컬 추출을 진행하며, 기본 AI의 연결을 확인한 경우 사본 요약·검수도 요청합니다.</li>
         </ol>
@@ -722,12 +722,14 @@
           </figure>
         </div>
         <p>문서 작업실에서 <strong>본문 확대</strong> 또는 옆의 축소·확대 버튼으로 배율을 조절합니다. 글자 크기를 바꿔도 본문 영역에서 계속 스크롤할 수 있습니다.</p>
-        <h3 id="workbench-pdf-citations" tabindex="-1">저장된 PDF 대화의 인용 확인하기</h3>
+        <h3 id="workbench-pdf-citations" tabindex="-1">AI 답변과 원문 인용 확인하기</h3>
+        <p>질문을 보내면 대화에 바로 나타나고 <strong>답변 생성 중…</strong>이 표시됩니다. 실시간 응답을 지원하는 Codex에서는 도착한 답변을 순차적으로 표시합니다. 실시간 응답을 받을 수 없는 연결에서는 응답을 받은 뒤 글자가 순차적으로 나타납니다. <strong>요청 취소</strong>를 누르면 질문을 다시 입력창에서 확인할 수 있습니다.</p>
         <p>새 AI 답변과 보관된 대화에서 강조 문구는 굵은 글씨로 표시됩니다.</p>
         <ol>
-          <li><strong>문서 작업실</strong>에서 현재 원문의 PDF를 엽니다. 현재 대화에서 인용을 확인하거나 <strong>대화 기록 → 이 대화 읽기</strong>로 보관된 대화를 엽니다.</li>
-          <li>Codex 답변 아래에 표시된 인용문을 누릅니다. 원본의 해당 페이지로 이동합니다. 인용 위치를 정확히 확인할 수 있으면 원본 미리보기의 해당 구간에 테두리를 표시하고 그 위치로 스크롤합니다.</li>
-          <li>원본에서 위치를 확인할 수 없으면 <strong>질문할 추출 본문 확인</strong>을 펼쳐 확인된 인용문을 강조합니다. 이때 앱이 추출 본문을 표시하는 이유를 안내합니다.</li>
+          <li><strong>문서 작업실</strong>에서 현재 원문의 PDF 또는 DOCX를 엽니다. 현재 대화에서 인용을 확인하거나 <strong>대화 기록 → 이 대화 읽기</strong>로 보관된 대화를 엽니다.</li>
+          <li>Codex 답변 아래에 표시된 인용문을 누릅니다. PDF는 원본의 해당 페이지로 이동하고, 위치가 일치하면 해당 구간에 테두리를 표시합니다. 같은 행에서 항목명과 금액이 떨어져 있으면 각각 표시합니다.</li>
+          <li>DOCX는 인용된 문단이나 표 셀로 이동해 근거 문구에 테두리를 표시합니다.</li>
+          <li>PDF 원본에서 위치를 확인할 수 없으면 <strong>질문할 추출 본문 확인</strong>을 펼쳐 확인된 인용문을 강조합니다. 이때 앱이 추출 본문을 표시하는 이유를 안내합니다.</li>
         </ol>
         <h3>검수 후보에서 요청 초안 만들기</h3>
         <p>편집할 수 있는 문서는 검수 후보의 <strong>AI에게 수정 요청</strong>을 누릅니다. PDF는 <strong>AI에게 교정 문구 요청</strong> 또는 <strong>AI에게 배치 검토 요청</strong>을 사용합니다. 기존 초안을 바꾸기 전에는 확인 창을 표시합니다. 요청은 내용을 직접 확인하고 <strong>Codex에 요청</strong>을 눌러 보냅니다.</p>
@@ -926,7 +928,7 @@
 
       <section class="chapter" id="install" aria-labelledby="install-heading" data-topic data-keywords="Windows x64 macOS DMG EXE 설치 SmartScreen Gatekeeper 알림 영역 트레이 종료 업데이트 애플 실리콘 Intel">
         <h2 id="install-heading" tabindex="-1">설치와 종료</h2>
-        <p class="lead">공식 다운로드 페이지에서 내 기기에 맞는 DocBogi v1.5.0 빌드 1 설치 파일을 받습니다. v1.2.0 사용자는 이 파일로 먼저 직접 업그레이드합니다.</p>
+        <p class="lead">공식 다운로드 페이지에서 내 기기에 맞는 DocBogi v1.5.1 빌드 1 설치 파일을 받습니다. v1.2.0 사용자는 이 파일로 먼저 직접 업그레이드합니다.</p>
         <h3>Windows x64</h3>
         <ol>
           <li>공식 다운로드 페이지에서 Windows x64 EXE를 받아 설치 마법사를 진행합니다. 바탕화면에 아이콘을 두려면 설치 중 표시되는 바로가기 옵션을 선택합니다.</li>
@@ -986,7 +988,7 @@
     </main>
   </div>
   <footer class="footer wrap">
-    <p>DocBogi v1.5.0 사용 가이드</p>
+    <p>DocBogi v1.5.1 사용 가이드</p>
     <a href="#top">가이드 처음으로 ↑</a>
   </footer>
 
