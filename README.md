@@ -16,8 +16,10 @@ PDF, Word, PowerPoint, Excel, 한글 문서를 내 PC의 보관함에 모아 파
 
 | 운영체제 | 설치 파일 | 설치 방법 |
 | --- | --- | --- |
-| Windows x64 | [EXE 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.4.3/DocBogi-Setup-1.4.3-x64.exe) | EXE를 열고 설치 마법사를 진행합니다. |
-| macOS · Apple Silicon 및 Intel | [공용 DMG 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.4.3/DocBogi-1.4.3-mac-universal.dmg) | DMG를 열어 앱을 **응용 프로그램**으로 옮겨 실행합니다. |
+| Windows x64 | [EXE 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.4.4/DocBogi-Setup-1.4.4-x64.exe) | EXE를 열고 설치 마법사를 진행합니다. |
+| macOS · Apple Silicon 및 Intel | [공용 DMG 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.4.4/DocBogi-1.4.4-mac-universal.dmg) | DMG를 열어 앱을 **응용 프로그램**으로 옮겨 실행합니다. |
+
+**v1.4.4 빌드 1.** Windows x64에서 화면 구성과 배율이 그대로라면 앱을 다시 열 때 일반 창의 마지막 위치와 크기를 화면 픽셀 단위로 정확히 복원합니다. 화면 구성이나 배율이 바뀌면 현재 화면 안에 창을 배치합니다. [창 위치와 크기 복원 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#window-restore)
 
 **v1.4.3 빌드 1.** 폭과 높이가 작은 창에서도 문서함을 열면 첫 문서가 바로 보입니다. 검색 옆에서 상세 필터와 홈 작업을 열 수 있고, 앱을 다시 열면 마지막 창 위치와 크기, 최대화 상태를 복원합니다. 본문 검색이 갱신되는 동안 보고 있던 문서를 유지하고, 작업실의 본문 확대와 캘린더 일정 표시를 다듬었습니다. 도구 모음과 대화 상자의 조작 방식 및 테마를 정리했습니다. [문서함 사용법](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#document-card-grid)
 
@@ -45,7 +47,7 @@ PDF, Word, PowerPoint, Excel, 한글 문서를 내 PC의 보관함에 모아 파
 
 v1.2.0 사용자는 위 설치 파일로 먼저 직접 업그레이드하세요. v1.3.0부터 새 버전 알림에서 **공식 다운로드**를 눌러 설치 파일을 직접 받을 수 있습니다.
 
-배포 파일의 SHA-256은 릴리스에 있습니다. 첫 실행 때 Windows SmartScreen이나 macOS Gatekeeper가 표시되면 사용 가이드의 설치 항목을 확인하세요. [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.4.3) · [설치 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#install)
+배포 파일의 SHA-256은 릴리스에 있습니다. 첫 실행 때 Windows SmartScreen이나 macOS Gatekeeper가 표시되면 사용 가이드의 설치 항목을 확인하세요. [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.4.4) · [설치 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#install)
 
 ## 메뉴 찾기
 
