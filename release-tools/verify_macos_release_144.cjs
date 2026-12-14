@@ -4,7 +4,7 @@ const path = require("node:path");
 const { importDocuments } = require("./verify_macos_candidate_114.cjs");
 const { verifyRelease } = require("./verify_macos_release_140.cjs");
 
-const targetSummary = "Windows x64에서 모니터와 화면 배율 설정이 그대로라면 앱을 다시 열 때 최대화 전 일반 창의 위치와 크기를 화면 픽셀 단위로 복원합니다. 화면 구성이나 배율이 바뀌면 현재 화면 안에 창을 배치합니다.";
+const targetSummary = "Windows x64에서 화면 구성과 배율이 그대로라면 앱을 다시 열 때 일반 창의 마지막 위치와 크기를 화면 픽셀 단위로 정확히 복원합니다. 화면 구성이나 배율이 바뀌면 현재 화면 안에 창을 배치합니다.";
 
 function readCompactCardLayout({ width, requireReady = false }) {
   const workspace = document.querySelector(".workspace");
