@@ -23,7 +23,7 @@ async function verifyWorkbench(page, verifyPdfAnnotations, scenario) {
   await recents.getByRole("button", { name: "이 문서의 이전 작업 기록", exact: true }).click();
   await recents.getByRole("heading", { name: "이 문서의 이전 작업 기록", exact: true }).waitFor();
   await recents.getByRole("button", { name: "최근 문서 목록으로", exact: true }).click();
-  await recents.getByRole("button", { name: /installed-pdf-smoke\.pdf/ }).waitFor();
+  await recents.getByRole("button", { name: /^installed-pdf-smoke\.pdf/ }).waitFor();
   await recents.getByRole("button", { name: "닫기", exact: true }).click();
   await recents.waitFor({ state: "hidden" });
   assert.equal(await workbench.getByRole("group", { name: "빠른 요청", exact: true }).count(), 0);
