@@ -16,10 +16,10 @@ PDF, Word, PowerPoint, Excel, 한글 문서를 내 PC의 보관함에 모아 파
 
 | 운영체제 | 설치 파일 | 설치 방법 |
 | --- | --- | --- |
-| Windows x64 | [EXE 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.5.2/DocBogi-Setup-1.5.2-x64.exe) | EXE를 열고 설치 마법사를 진행합니다. |
-| macOS · Apple Silicon 및 Intel | [공용 DMG 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.5.2/DocBogi-1.5.2-mac-universal.dmg) | DMG를 열어 앱을 **응용 프로그램**으로 옮겨 실행합니다. |
+| Windows x64 | [EXE 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.5.3/DocBogi-Setup-1.5.3-x64.exe) | EXE를 열고 설치 마법사를 진행합니다. |
+| macOS · Apple Silicon 및 Intel | [공용 DMG 다운로드](https://github.com/JungyuOO/DocBogi-downloads/releases/download/v1.5.3/DocBogi-1.5.3-mac-universal.dmg) | DMG를 열어 앱을 **응용 프로그램**으로 옮겨 실행합니다. |
 
-**v1.5.2 빌드 1.** 문서 작업실에서 최근 문서 목록과 대화·편집 기록을 필요한 범위만 지울 수 있습니다. 문서함, 업무 캘린더와 업무 도구에서 화면이 갑자기 밀리는 문제를 고쳤습니다. [작업실 기록 정리 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#workbench-history)
+**v1.5.3 빌드 1.** 문서 작업실에서 PDF 표 인용을 누르면 같은 행에서 위치가 확인된 셀을 각각 테두리로 표시합니다. 계약 종료일과 갱신 통보 조건 같은 문구도 원문에서 바로 확인할 수 있습니다. [PDF 인용 확인 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#workbench-pdf-citations)
 
 **v1.4.4 빌드 1.** Windows x64에서 화면 구성과 배율이 그대로라면 앱을 다시 열 때 일반 창의 마지막 위치와 크기를 화면 픽셀 단위로 정확히 복원합니다. 화면 구성이나 배율이 바뀌면 현재 화면 안에 창을 배치합니다. [창 위치와 크기 복원 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#window-restore)
 
@@ -49,7 +49,7 @@ PDF, Word, PowerPoint, Excel, 한글 문서를 내 PC의 보관함에 모아 파
 
 v1.2.0 사용자는 위 설치 파일로 먼저 직접 업그레이드하세요. v1.3.0부터 새 버전 알림에서 **공식 다운로드**를 눌러 설치 파일을 직접 받을 수 있습니다.
 
-배포 파일의 SHA-256은 릴리스에 있습니다. 첫 실행 때 Windows SmartScreen이나 macOS Gatekeeper가 표시되면 사용 가이드의 설치 항목을 확인하세요. [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.5.2) · [설치 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#install)
+배포 파일의 SHA-256은 릴리스에 있습니다. 첫 실행 때 Windows SmartScreen이나 macOS Gatekeeper가 표시되면 사용 가이드의 설치 항목을 확인하세요. [릴리스 및 SHA-256](https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.5.3) · [설치 안내](https://jungyuoo.github.io/DocBogi-downloads/user-guide.html#install)
 
 ## 메뉴 찾기
 
