@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="DocBogi 1.5.1 사용 가이드. AI 연결부터 문서 검수, 업무대장, 캘린더와 인수인계까지 실제 화면으로 안내합니다.">
+  <meta name="description" content="DocBogi 1.5.2 사용 가이드. AI 연결부터 문서 검수, 업무대장, 캘린더와 인수인계까지 실제 화면으로 안내합니다.">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f7f4ec">
   <link rel="canonical" href="https://jungyuoo.github.io/DocBogi-downloads/user-guide.html">
@@ -315,9 +315,9 @@
 </header>
 
   <header class="intro wrap" id="top">
-    <p class="release">DocBogi v1.5.1</p>
+    <p class="release">DocBogi v1.5.2</p>
     <h1>사용 가이드</h1>
-    <p>첫 실행에서 AI를 연결하고, 업무 문서를 모아 검색하고, 검수와 일정의 근거를 원문에서 확인하는 방법입니다. 본문은 v1.5.1 기준입니다. 화면 예시는 v1.1.6, v1.1.8, v1.1.9, v1.4.0, v1.4.2에서 촬영했습니다.</p>
+    <p>첫 실행에서 AI를 연결하고, 업무 문서를 모아 검색하고, 검수와 일정의 근거를 원문에서 확인하는 방법입니다. 본문은 v1.5.2 기준입니다. 화면 예시는 v1.1.6, v1.1.8, v1.1.9, v1.4.0, v1.4.2에서 촬영했습니다.</p>
   </header>
   <div class="layout wrap">
     <aside class="sidebar" aria-label="가이드 탐색">
@@ -692,7 +692,7 @@
         <p>추출된 본문 중 질문과 관련된 구간을 사용합니다. 문서당 최대 60개 구간, 전체 50,000자 범위 안에서 제공하므로 전송 범위를 펼쳐 확인하세요. 본문 추출 또는 AI 연결 상태도 확인한 뒤 필요한 문서와 질문을 다시 고릅니다.</p>
       </section>
 
-      <section class="chapter" id="workbench" aria-labelledby="workbench-heading" data-topic data-keywords="문서 작업실 편집 초안 원본 보존 수정안 Codex DOCX PPTX HWP HWPX XLS XLSX PDF 주석 사본 배치 확인 필요 표 행 영역 원본 페이지 최근 작업 대화 기록 PDF 인용 추출 본문 교정 문구 키보드 방향키 검토 메모">
+      <section class="chapter" id="workbench" aria-labelledby="workbench-heading" data-topic data-keywords="문서 작업실 편집 초안 원본 보존 수정안 Codex DOCX PPTX HWP HWPX XLS XLSX PDF 주석 사본 배치 확인 필요 표 행 영역 원본 페이지 최근 작업 대화 기록 삭제 방문 기록 미전송 요청 PDF 인용 추출 본문 교정 문구 키보드 방향키 검토 메모">
         <h2 id="workbench-heading" tabindex="-1">문서 작업실과 사본</h2>
         <p class="lead">위치를 확인하며 본문이나 텍스트 셀을 고치고, 원본과 같은 형식의 새 사본으로 저장합니다.</p>
         <h3>Claude Code에서 별도로 작업하기</h3>
@@ -748,9 +748,14 @@
         <p>DOCX·HWP·HWPX의 지원 문단과 표 안 텍스트, PPTX의 지원 텍스트 개체, XLSX·XLS의 지원 텍스트 셀, PDF의 하이라이트·메모를 다룹니다. 수식, 숫자·날짜 셀, 보호된 구조 등은 읽기 전용으로 표시될 수 있습니다. <a href="#formats">형식별 범위</a>를 확인하세요.</p>
         <h3>사본 저장 버튼이 보이지 않을 때</h3>
         <p>변경 내용을 초안에 적용했는지와 해당 파일의 저장 지원 범위를 확인합니다. 파일은 저장됐는데 보관함 등록만 실패하면 <strong>보관함 등록 다시 시도</strong>를 사용합니다.</p>
-        <h3>최근 작업과 대화 기록</h3>
-        <p><strong>최근 작업</strong>에서 문서를 열거나 <strong>이 문서의 이전 작업 기록</strong>을 찾습니다. 이전 원문의 작업은 읽기 전용입니다. 작업을 마쳤으면 <strong>현재 원문 작업으로 돌아가기</strong>를 누릅니다. 초안이 저장되지 않았으면 안내의 <strong>초안 저장 다시 시도</strong> 또는 <strong>마지막 저장 상태 확인</strong>을 사용합니다.</p>
-        <p><strong>새 대화 시작</strong>으로 이전 문답을 보관합니다. <strong>대화 기록</strong>에서 <strong>이 대화 읽기</strong>를 누르면 읽기 전용으로 열립니다. 다시 질문하려면 <strong>현재 대화로 돌아가기</strong>를 누릅니다.</p>
+        <h3 id="workbench-history" tabindex="-1">최근 작업과 대화 기록 정리하기</h3>
+        <ul>
+          <li>작업실 첫 화면이나 상단 <strong>최근 작업</strong>에서 문서 옆 X를 누르면 해당 문서의 방문 기록이 목록에서 빠집니다. <strong>최근 작업 목록 비우기</strong>는 확인 후 목록을 모두 비웁니다. 두 경우 모두 보관함 문서, 열린 탭, 대화와 편집은 유지됩니다.</li>
+          <li><strong>대화 기록 → 이 대화 읽기</strong>로 보관된 대화를 읽습니다. <strong>이 대화 삭제</strong>는 확인한 대화 한 건만 지웁니다. <strong>현재 대화로 돌아가기</strong>를 누르면 질문을 다시 보낼 수 있습니다.</li>
+          <li><strong>현재 대화 지우기</strong>는 현재 질문과 답변을 보관하지 않고 지웁니다. 미전송 요청, 편집과 이전 대화는 유지됩니다. 현재 대화를 보관하고 이어서 질문하려면 <strong>새 대화 시작</strong>을 사용합니다.</li>
+          <li><strong>최근 작업 → 이 문서의 이전 작업 기록</strong>에서 날짜와 원문 버전을 확인합니다. <strong>대화만 삭제</strong>는 그 버전의 현재 대화와 보관 대화를 지웁니다. <strong>편집만 삭제</strong>는 그 버전의 변경 내용, 수정안, 되돌리기 기록과 PDF 표시를 지웁니다. <strong>이 기록 삭제</strong>는 미전송 요청까지 포함해 해당 버전의 작업 기록 전체를 지웁니다.</li>
+          <li><strong>이 기록 읽기</strong>로 연 기록은 읽기 전용입니다. <strong>현재 원문 작업으로 돌아가기</strong>를 누르면 원문 작업을 계속할 수 있습니다. 상단의 <strong>변경 문서</strong>와 <strong>미전송 요청</strong>은 열린 탭을 기준으로 각각 셉니다. 초안 저장에 실패하면 <strong>초안 저장 다시 시도</strong>나 <strong>마지막 저장 상태 확인</strong>을 사용하세요.</li>
+        </ul>
       </section>
 
       <section class="chapter" id="ledger" aria-labelledby="ledger-heading" data-topic data-keywords="유지보수 계약대장 확정값 날짜 금액 업무대장 행 AI 후보 근거 수동">
@@ -928,7 +933,7 @@
 
       <section class="chapter" id="install" aria-labelledby="install-heading" data-topic data-keywords="Windows x64 macOS DMG EXE 설치 SmartScreen Gatekeeper 알림 영역 트레이 종료 업데이트 애플 실리콘 Intel">
         <h2 id="install-heading" tabindex="-1">설치와 종료</h2>
-        <p class="lead">공식 다운로드 페이지에서 내 기기에 맞는 DocBogi v1.5.1 빌드 1 설치 파일을 받습니다. v1.2.0 사용자는 이 파일로 먼저 직접 업그레이드합니다.</p>
+        <p class="lead">공식 다운로드 페이지에서 내 기기에 맞는 DocBogi v1.5.2 빌드 1 설치 파일을 받습니다. v1.2.0 사용자는 이 파일로 먼저 직접 업그레이드합니다.</p>
         <h3>Windows x64</h3>
         <ol>
           <li>공식 다운로드 페이지에서 Windows x64 EXE를 받아 설치 마법사를 진행합니다. 바탕화면에 아이콘을 두려면 설치 중 표시되는 바로가기 옵션을 선택합니다.</li>
@@ -945,7 +950,7 @@
         <p>새 공식 버전은 화면 가운데 <strong>새 버전 알림</strong>으로 표시됩니다. 다른 대화 상자에서 작업 중이면 닫은 뒤 표시됩니다. 변경 내용의 첫 문단이 표시되며, 표시할 문단이 없으면 릴리스 노트를 안내합니다. 전체 내용은 <strong>릴리스 노트</strong>에서 확인하고, 설치 파일은 <strong>공식 다운로드</strong>에서 받습니다. 닫기, <kbd>Esc</kbd>, <strong>나중에</strong>를 누르면 이 버전의 자동 알림을 닫습니다.</p>
         <p><strong>설정 → 프로그램 업데이트 → 업데이트 확인</strong>을 누르면 설치된 버전과 공식 배포 버전을 비교합니다. 자동 알림에서 <strong>나중에</strong>를 누른 버전도 확인할 수 있습니다. 연결이나 배포 정보에 문제가 있으면 상태 메시지를 읽고 다시 시도하세요.</p>
         <p>v1.3.0부터 인터넷에 연결돼 새 버전이 확인되면 문서함 상단에 알림이 표시됩니다. <strong>릴리스 노트</strong>에서 변경 내용을 읽고, 설치하려면 <strong>공식 다운로드</strong>를 눌러 파일을 받은 뒤 직접 설치하세요. <strong>나중에</strong>를 누르면 해당 버전과 빌드의 알림을 닫습니다.</p>
-        <p class="note">설치 파일과 SHA-256은 공식 릴리스에서 비교할 수 있습니다. <a href="https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.5.1">v1.5.1 릴리스와 SHA-256</a></p>
+        <p class="note">설치 파일과 SHA-256은 공식 릴리스에서 비교할 수 있습니다. <a href="https://github.com/JungyuOO/DocBogi-downloads/releases/tag/v1.5.2">v1.5.2 릴리스와 SHA-256</a></p>
       </section>
 
       <section class="chapter" id="formats" aria-labelledby="formats-heading" data-topic data-keywords="지원 확장자 제한 128MiB 100MiB 600쪽 그림 OCR HWP 5 엑셀 파워포인트 워드 PDF">
@@ -988,7 +993,7 @@
     </main>
   </div>
   <footer class="footer wrap">
-    <p>DocBogi v1.5.1 사용 가이드</p>
+    <p>DocBogi v1.5.2 사용 가이드</p>
     <a href="#top">가이드 처음으로 ↑</a>
   </footer>
 
